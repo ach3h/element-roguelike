@@ -1,0 +1,36 @@
+GIMP Palette
+Name: element-roguelike-32
+Columns: 8
+#
+ 13  11  20	outline
+ 23  24  34	g0
+ 32  34  49	g1
+ 43  46  64	g2
+ 59  63  85	g3
+107 112 136	stone
+255 255 255	white
+255 241 201	cream
+122  30  26	fire0
+232  52  28	fire1
+255 107  43	fire2
+255 194  61	fire3
+ 28  63 143	water0
+ 63 167 255	water1
+155 227 255	water2
+ 74  46  30	earth0
+138  90  51	earth1
+199 154  91	earth2
+ 31 143 132	wind0
+ 95 224 192	wind1
+191 245 228	wind2
+ 42  30  38	obsid
+ 58  50  32	mud0
+ 91  74  46	mud1
+122 106  63	mud2
+168 184  90	moss
+255  62 165	foe1
+192  76 255	foe2
+ 90  36 112	foe0
+ 59  75 168	mage0
+110 130 232	mage1
+242 180 140	skin

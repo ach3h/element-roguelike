@@ -1,0 +1,28 @@
+/* All in-game UI is drawn on the canvas with bitmap/1-bit text (art_style_guide v1.0).
+   DOM is only used for: stage scaling, safe-area probe, the portrait rotate hint and the F6 debug tuning panel.
+   Colours are taken from assets/palettes/palette_32.json. */
+:root { --outline:#0D0B14; --g0:#171822; --g1:#202231; --g3:#3B3F55; --white:#FFFFFF; --fire3:#FFC23D; --water2:#9BE3FF; --mage0:#3B4BA8; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--g0); color:var(--white);
+  font-family: "Noto Sans Mono CJK SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", monospace;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+#stage { position:fixed; left:0; top:0; transform-origin:0 0; }
+#game { position:absolute; left:0; top:0; width:100%; height:100%; display:block; touch-action:none;
+  image-rendering:pixelated; image-rendering:crisp-edges; }
+#ui { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; }
+#safe-probe { position:fixed; visibility:hidden; pointer-events:none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+/* portrait rotate hint (sim is paused while shown) */
+#rotate-hint { position:fixed; inset:0; z-index:50; background:var(--g0); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+#rotate-hint[hidden] { display:none; }
+#rotate-hint p { margin:0; font-size:18px; letter-spacing:3px; color:var(--fire3); }
+#rotate-hint small { color:var(--water2); }
+#rotate-hint .rot-icon { width:40px; height:64px; border:4px solid var(--mage0); box-shadow:0 0 0 2px var(--outline); animation: rot 1.6s steps(4) infinite; }
+@keyframes rot { 0%, 30% { transform:rotate(0) } 60%, 100% { transform:rotate(-90deg) } }
+
+/* F6 debug tuning panel (dev only) */
+.px-panel { background:var(--g1); border:2px solid var(--outline); box-shadow:0 0 0 2px var(--g3); }
+.tuning { position:absolute; right:8px; top:8px; bottom:8px; width:230px; overflow:auto; font-size:9px; padding:6px; pointer-events:auto; }
+.tuning label { display:flex; justify-content:space-between; gap:4px; margin:1px 0; }
+.tuning input { width:70px; font:inherit; background:var(--g0); color:var(--white); border:1px solid var(--g3); }

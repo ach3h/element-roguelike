@@ -1,0 +1,194 @@
+[
+ {
+  "index": 0,
+  "key": "outline",
+  "hex": "#0D0B14",
+  "use": "粗描边/最暗/投影"
+ },
+ {
+  "index": 1,
+  "key": "g0",
+  "hex": "#171822",
+  "use": "地面最暗/砖缝/焦土"
+ },
+ {
+  "index": 2,
+  "key": "g1",
+  "hex": "#202231",
+  "use": "地面基色"
+ },
+ {
+  "index": 3,
+  "key": "g2",
+  "hex": "#2B2E40",
+  "use": "地砖亮面"
+ },
+ {
+  "index": 4,
+  "key": "g3",
+  "hex": "#3B3F55",
+  "use": "砖缘高光/碎石/UI 底框"
+ },
+ {
+  "index": 5,
+  "key": "stone",
+  "hex": "#6B7088",
+  "use": "石柱亮部/石像鬼/UI 灰"
+ },
+ {
+  "index": 6,
+  "key": "white",
+  "hex": "#FFFFFF",
+  "use": "受击闪白/发光核心"
+ },
+ {
+  "index": 7,
+  "key": "cream",
+  "hex": "#FFF1C9",
+  "use": "淡黄白/UI 文字"
+ },
+ {
+  "index": 8,
+  "key": "fire0",
+  "hex": "#7A1E1A",
+  "use": "火-余烬暗红/火焰描边/HP 底"
+ },
+ {
+  "index": 9,
+  "key": "fire1",
+  "hex": "#E8341C",
+  "use": "火-深红/熔岩裂纹/HP"
+ },
+ {
+  "index": 10,
+  "key": "fire2",
+  "hex": "#FF6B2B",
+  "use": "火-炽橙"
+ },
+ {
+  "index": 11,
+  "key": "fire3",
+  "hex": "#FFC23D",
+  "use": "火-明黄/金饰/XP"
+ },
+ {
+  "index": 12,
+  "key": "water0",
+  "hex": "#1C3F8F",
+  "use": "水-深海蓝/MP 底"
+ },
+ {
+  "index": 13,
+  "key": "water1",
+  "hex": "#3FA7FF",
+  "use": "水-亮天蓝/MP"
+ },
+ {
+  "index": 14,
+  "key": "water2",
+  "hex": "#9BE3FF",
+  "use": "水-冰白青/泡沫"
+ },
+ {
+  "index": 15,
+  "key": "earth0",
+  "hex": "#4A2E1E",
+  "use": "土-暗岩褐"
+ },
+ {
+  "index": 16,
+  "key": "earth1",
+  "hex": "#8A5A33",
+  "use": "土-暖石棕"
+ },
+ {
+  "index": 17,
+  "key": "earth2",
+  "hex": "#C79A5B",
+  "use": "土-浅土黄"
+ },
+ {
+  "index": 18,
+  "key": "wind0",
+  "hex": "#1F8F84",
+  "use": "风-青绿/XP 球暗部"
+ },
+ {
+  "index": 19,
+  "key": "wind1",
+  "hex": "#5FE0C0",
+  "use": "风-薄荷青/XP 球"
+ },
+ {
+  "index": 20,
+  "key": "wind2",
+  "hex": "#BFF5E4",
+  "use": "风-白青"
+ },
+ {
+  "index": 21,
+  "key": "obsid",
+  "hex": "#2A1E26",
+  "use": "熔岩墙黑曜石"
+ },
+ {
+  "index": 22,
+  "key": "mud0",
+  "hex": "#3A3220",
+  "use": "泥潭最暗"
+ },
+ {
+  "index": 23,
+  "key": "mud1",
+  "hex": "#5B4A2E",
+  "use": "泥潭深褐/苔藓"
+ },
+ {
+  "index": 24,
+  "key": "mud2",
+  "hex": "#7A6A3F",
+  "use": "泥潭橄榄/史莱姆暗部"
+ },
+ {
+  "index": 25,
+  "key": "moss",
+  "hex": "#A8B85A",
+  "use": "苔绿气泡/史莱姆"
+ },
+ {
+  "index": 26,
+  "key": "foe1",
+  "hex": "#FF3EA5",
+  "use": "敌弹品红/敌方预警/敌眼"
+ },
+ {
+  "index": 27,
+  "key": "foe2",
+  "hex": "#C04CFF",
+  "use": "敌方亮紫"
+ },
+ {
+  "index": 28,
+  "key": "foe0",
+  "hex": "#5A2470",
+  "use": "敌方暗紫"
+ },
+ {
+  "index": 29,
+  "key": "mage0",
+  "hex": "#3B4BA8",
+  "use": "主角斗篷暗"
+ },
+ {
+  "index": 30,
+  "key": "mage1",
+  "hex": "#6E82E8",
+  "use": "主角斗篷亮/混沌紫光"
+ },
+ {
+  "index": 31,
+  "key": "skin",
+  "hex": "#F2B48C",
+  "use": "肤色"
+ }
+]

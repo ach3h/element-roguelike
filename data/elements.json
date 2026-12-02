@@ -1,0 +1,8 @@
+[
+  { "type": 0, "id": "fire",  "name": "火", "key": "1", "duration": 4.0, "dps": 14, "statusId": "burn",
+    "burn": { "dps": 4, "sec": 3, "tick": 0.5 }, "colors": ["#3B1210", "#A12A12", "#F2561D", "#FFB23A", "#FFF3B0"] },
+  { "type": 1, "id": "water", "name": "水", "key": "2", "duration": 5.0, "dps": 3, "statusId": "wet",
+    "wet": { "slow": 0.25, "sec": 3 }, "push": 50, "colors": ["#0B1F44", "#1B4FA8", "#2F8BFF", "#7FD0FF", "#E6FBFF"] },
+  { "type": 2, "id": "earth", "name": "土", "key": "3", "duration": 7.0, "dps": 0, "solid": true, "cellHp": 30,
+    "spawnDamage": 8, "spawnStunSec": 0.4, "colors": ["#2B1C0E", "#6B4A22", "#B98A3E", "#E3BE6A", "#FFE9A8"] }
+]

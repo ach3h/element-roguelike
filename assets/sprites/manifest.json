@@ -1,0 +1,5 @@
+{
+  "_doc": "Drop-in replacement point for @魔法-美术 sprite sheets. Each entry: name -> {src, frameW, frameH, frames}. Horizontal single-row sheets, no padding (art_style_guide §5.2). Any sprite listed here overrides the procedural pixel-matrix fallback in src/render/sprites.js with the same name.",
+  "version": 1,
+  "sprites": {}
+}

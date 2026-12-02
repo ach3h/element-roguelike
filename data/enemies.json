@@ -1,0 +1,18 @@
+{
+  "hpMulPerWave": 0.06,
+  "types": {
+    "slime":    { "name": "史莱姆", "w": 12, "h": 10, "radius": 6, "hp": 20, "speed": 28, "contactDmg": 6, "contactInterval": 0.8, "wallDmg": 6, "wallInterval": 0.8, "xp": 3, "separation": true },
+    "boar":     { "name": "野猪", "w": 16, "h": 12, "radius": 7, "hp": 45, "speed": 40, "contactDmg": 14, "contactInterval": 0.8, "wallDmg": 14, "wallInterval": 0.9, "xp": 9,
+                  "charge": { "range": 200, "windup": 0.6, "speed": 180, "maxSec": 0.8, "recover": 1.0, "wallDmg": 30, "selfDmg": 20, "selfStun": 1.5, "count": 1, "gap": 0, "cooldown": 2.5 } },
+    "hexer":    { "name": "远程法师", "w": 12, "h": 16, "radius": 6, "hp": 30, "speed": 24, "contactDmg": 6, "contactInterval": 1.0, "wallDmg": 6, "wallInterval": 1.0, "xp": 10,
+                  "ranged": { "minDist": 110, "maxDist": 150, "windup": 0.5, "interval": 2.2, "boltSpeed": 90, "boltDmg": 10, "boltLife": 3, "boltRadius": 3, "wallDmg": 10 } },
+    "gargoyle": { "name": "石像鬼", "w": 16, "h": 18, "radius": 8, "hp": 120, "speed": 20, "contactDmg": 16, "contactInterval": 1.0, "wallDmg": 16, "wallInterval": 1.0, "xp": 22,
+                  "armor": 2, "displaceResist": 0.7, "rootImmune": true },
+    "boarKing": { "name": "野猪王", "w": 24, "h": 18, "radius": 10, "hp": 260, "speed": 36, "contactDmg": 18, "contactInterval": 0.8, "wallDmg": 18, "wallInterval": 0.8, "xp": 100, "elite": true,
+                  "charge": { "range": 220, "windup": 0.4, "speed": 190, "maxSec": 0.8, "recover": 1.0, "wallDmg": 45, "selfDmg": 0, "selfStun": 1.0, "count": 3, "gap": 0.4, "cooldown": 3.0 } },
+    "golem":    { "name": "元素巨像", "w": 32, "h": 36, "radius": 14, "hp": 1200, "speed": 18, "contactDmg": 20, "contactInterval": 0.8, "wallDmg": 20, "wallInterval": 0.8, "xp": 0, "boss": true,
+                  "displaceResist": 0.9, "rootImmune": true, "slowCap": 0.4, "knockupSec": 0.2,
+                  "coreCycle": 10, "coreCycleLow": 6, "stomp": { "interval": 6, "warn": 0.8, "radius": 60, "dmg": 18, "knockback": 40, "wallDmg": 40 },
+                  "summon": { "interval": 20, "count": 6 }, "enrageSec": 120, "enrageDmgMul": 1.5, "enrageIntervalMul": 0.7 }
+  }
+}

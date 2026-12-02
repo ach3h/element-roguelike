@@ -1,0 +1,17 @@
+[
+  {"id":"wind","name":"风旋","mask":3,"enabled":true,"duration":3.0,"minCells":4,"dilateCells":1,"consumeSources":true,"lockSec":1.0,
+   "dps":4,"tags":[0,1],"pull":90,"projectileSlow":0.5,"thirdElement":2,
+   "onEnd":{"damage":10,"radiusPad":12,"knockback":110}},
+  {"id":"lava","name":"熔岩墙","mask":5,"enabled":true,"duration":4.5,"minCells":4,"dilateCells":1,"consumeSources":true,"lockSec":1.0,
+   "dps":24,"tags":[0,2],"solid":true,"cellHpMul":2.0,"contactDps":24,"contactSlow":0.2,"reflectDamage":8,
+   "thirdElement":1, "warnSec":1.5,
+   "onEnd":{"damage":45,"radiusPad":10,"knockback":40},
+   "onBreak":{"damage":20,"radiusPad":16,"knockback":24}},
+  {"id":"mud","name":"泥沼","mask":6,"enabled":true,"duration":6.0,"minCells":4,"dilateCells":1,"consumeSources":true,"lockSec":1.0,
+   "dps":0,"tags":[1,2],"slow":0.55,"rootAfterSec":1.2,"rootSec":1.0,"rootImmuneSec":3.0,
+   "thirdElement":0,
+   "vulnerable":{"mult":1.25,"lingerSec":2.0}},
+  {"id":"cataclysm","name":"混沌天灾","mask":7,"enabled":true,"duration":2.0,"minCells":4,"dilateCells":3,"consumeSources":true,"lockSec":2.0,
+   "dps":20,"tags":[0,1,2],"slow":0.4,
+   "onBurst":{"damage":80,"dilateCells":3,"knockupSec":0.6,"knockupLandDamage":10,"knockback":80,"aftershockDilate":2}}
+]

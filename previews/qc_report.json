@@ -1,0 +1,35 @@
+{
+ "palette_size": 32,
+ "images": [
+  {
+   "file": "01_palette_and_sprites.png",
+   "size": "1280x720",
+   "logical": "320x180",
+   "scale": 4,
+   "unique_colors": 32,
+   "off_palette": 0,
+   "integer_blocks": true,
+   "mode": "P"
+  },
+  {
+   "file": "02_elements_and_reactions.png",
+   "size": "1280x720",
+   "logical": "320x180",
+   "scale": 4,
+   "unique_colors": 28,
+   "off_palette": 0,
+   "integer_blocks": true,
+   "mode": "P"
+  },
+  {
+   "file": "03_gameplay_mockup_20x9.png",
+   "size": "1600x720",
+   "logical": "800x360",
+   "scale": 2,
+   "unique_colors": 32,
+   "off_palette": 0,
+   "integer_blocks": true,
+   "mode": "P"
+  }
+ ]
+}

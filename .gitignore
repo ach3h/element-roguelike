@@ -1,0 +1,9 @@
+# python / tooling caches
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+# acceptance-run outputs (regenerate with tools/verify.py)
+tools-out/
+# deprecated v0 AI concept images (kept on disk for the art team, not shipped with the game)
+assets/archive_ai_v0_deprecated/

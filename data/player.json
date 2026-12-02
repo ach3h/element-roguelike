@@ -1,0 +1,6 @@
+{
+  "moveSpeed": 110, "radius": 5, "invulnSec": 0.5,
+  "baseHp": 100, "hpPerLevel": 10, "baseMp": 60, "mpPerLevel": 6,
+  "levelHealHpFrac": 0.3, "levelHealMpFrac": 0.5, "maxLevel": 15,
+  "xpNeed": { "a": 20, "b": 10, "c": 2 }
+}

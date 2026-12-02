@@ -1,0 +1,15 @@
+{
+  "waveSec": 30, "batchAt": [2, 16],
+  "waves": [
+    { "slime": 16 },
+    { "slime": 16, "boar": 2 },
+    { "slime": 14, "boar": 2, "hexer": 2 },
+    { "slime": 14, "boar": 2, "hexer": 2, "gargoyle": 1 },
+    { "slime": 16, "boar": 4, "hexer": 3 },
+    { "slime": 10, "hexer": 2, "boarKing": 1 },
+    { "slime": 16, "boar": 3, "hexer": 3, "gargoyle": 2 },
+    { "slime": 18, "boar": 4, "hexer": 4, "gargoyle": 2 },
+    { "slime": 20, "boar": 5, "hexer": 4, "gargoyle": 3 }
+  ],
+  "boss": "golem"
+}
