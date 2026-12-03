@@ -171,7 +171,7 @@ def run(pw, name, vw, vh, touch, shots):
     reqs = []
     pg.on('response', lambda r: (reqs.append((r.status, r.url)), errs.append(f'http {r.status} {r.url}') if r.status >= 400 else None))
     pg.on('requestfailed', lambda r: errs.append(f'requestfailed {r.url}'))
-    pg.goto(f'http://127.0.0.1:{PORT}/?seed=7&mute'); pg.wait_for_function('window.__ELEMENT_GAME__ && __ELEMENT_GAME__.game.ui'); pg.wait_for_timeout(600)
+    pg.goto((os.environ.get('BASE_URL') or f'http://127.0.0.1:{PORT}/') + '?seed=7&mute'); pg.wait_for_function('window.__ELEMENT_GAME__ && __ELEMENT_GAME__.game.ui'); pg.wait_for_timeout(600)
     d = Driver(pg, touch); R = {'viewport': [vw, vh], 'touch': touch, 'checks': {}}
     s0 = d.snap(); R['logical'] = [s0['logicalW'], s0['logicalH']]; R['scale'] = s0['scale']; R['palette'] = s0['palette']; R['spriteSource'] = s0['spriteSource']
     R['canvas'] = pg.evaluate('(()=>{const c=document.getElementById("game");const r=c.getBoundingClientRect();const x=c.getContext("2d");return {w:c.width,h:c.height,css:[r.left,r.top,r.width,r.height],smoothing:x.imageSmoothingEnabled,rendering:getComputedStyle(c).imageRendering}})()')
