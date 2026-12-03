@@ -1,0 +1,4 @@
+{"file": "v2_01_sprites_pxl.png", "size": [1600, 1216], "logical": [400, 304], "scale": 4, "unique_colors": 48, "off_palette": 0, "integer_blocks": true}
+{"file": "v2_02_vfx_pixelbolt.png", "size": [2352, 1224], "logical": [588, 306], "scale": 4, "unique_colors": 41, "off_palette": 0, "integer_blocks": true}
+{"file": "v2_03_gameplay_20x9.png", "size": [1920, 864], "logical": [640, 288], "scale": 3, "unique_colors": 45, "off_palette": 0, "integer_blocks": true}
+{"file": "v2_hero_redesign_options.png", "size": [1428, 900], "logical": [476, 300], "scale": 3, "unique_colors": 44, "off_palette": 0, "integer_blocks": true}

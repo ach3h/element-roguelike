@@ -1,5 +1,6 @@
-"""Playwright acceptance for the Element Roguelike MVP (mvp_spec §10 / brief a–g).
-Usage: /workspace/pwvenv/bin/python tools/verify.py  -> writes previews/mvp_0*.png and tools-out/verify_report.json
+"""Playwright acceptance for Element Roguelike v0.2.0 (mvp_spec v0.2.0 §10 + v3.1 art integration).
+Usage: /workspace/pwvenv/bin/python tools/verify.py  -> writes previews/v02_0*.png and tools-out/verify_report.json
+Only the four v02_* screenshots are written; every other file in previews/ is mtime-checked as protected.
 Starts its own static server on an ephemeral port and shuts it down at the end."""
 import functools, http.server, socketserver, threading, json, math, os, sys, time
 from playwright.sync_api import sync_playwright
@@ -7,7 +8,8 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'tools-out'); os.makedirs(OUT, exist_ok=True)
 PREV = os.path.join(ROOT, 'previews')
-PROTECTED = ['01_palette_and_sprites.png', '02_elements_and_reactions.png', '03_gameplay_mockup_20x9.png']
+NEW_SHOTS = ['v02_01_desktop_16x9.png', 'v02_02_mobile_20x9.png', 'v02_03_reactions_boss.png', 'v02_04_levelup_cards.png']
+PROTECTED = sorted(f for f in os.listdir(PREV) if f not in NEW_SHOTS)
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -64,13 +66,108 @@ class Driver:
         self.ev(f'''(()=>{{const G=__ELEMENT_GAME__; G.setSpawning(false); G.clearEnemies(); G.clearMagic(); G.setGod(true); G.setPlayer({px},{py}); G.game.combat.orbs.length=0; G.setMp({mp if mp is not None else 'G.game.player.maxMp'});}})()''')
         self.wait(120)
 
+def v02_checks(d, pg, touch, shots, C):
+    G = '__ELEMENT_GAME__'
+    def pillar(pid): return [p for p in d.snap()['pillars'] if p['id'] == pid][0]
+    # (h) resonance pillars: binary (wind/mud/lava ring), cooldown ignore, same-colour ignore, triple -> pillar cataclysm
+    d.setup(640, 236); d.ev(f'{G}.resetPillars()'); d.ev(f'{G}.game.player.maxMp=999'); d.ev(f'{G}.setMp(999)')
+    d.stroke(1, [(600, 150), (680, 150)], step=6); d.wait(250); s = d.snap(); bz = pillar('brazier'); wind = [z for z in s['zones'] if z['kind'] == 'wind']
+    d.stroke(1, [(600, 156), (680, 156)], step=6); d.wait(150); s_cd = d.snap()
+    d.setup(304, 380); d.ev(f'{G}.setMp(999)'); d.stroke(2, [(260, 446), (350, 446)], step=6); d.wait(250); s2 = d.snap(); sp = pillar('spring')
+    d.setup(976, 380); d.ev(f'{G}.setMp(999)'); d.stroke(0, [(930, 446), (1020, 446)], step=6); d.wait(300); s3 = d.snap(); rn = pillar('rune'); lava = [w for w in d.ev(f'{G}.wallCells()') if w['kind'] == 2]
+    lava_d = [math.hypot((w['i'] % 160) * 8 + 4 - 976, (w['i'] // 160) * 8 + 4 - 448) for w in lava]
+    ps = s3['pillarStats']
+    C['h_pillar_binary'] = {'pass': bz['state'] == 'cooldown' and 9 < bz['cooldownLeft'] <= 10 and len(wind) >= 1 and sp['state'] == 'cooldown' and any(z['kind'] == 'mud' for z in s2['zones']) and rn['state'] == 'cooldown' and len(lava) > 40 and min(lava_d) >= 15 and max(lava_d) <= 122 and ps['binary'] == 3 and s_cd['pillarStats']['cooldownIgnored'] >= 1 and s_cd['stats']['reactions']['wind'] == s['stats']['reactions']['wind'],
+        'brazier': bz, 'windZones': wind, 'spring': sp, 'mudZones': [z for z in s2['zones'] if z['kind'] == 'mud'], 'rune': rn, 'lavaRingCells': len(lava), 'lavaRingRadius': [round(min(lava_d or [0]), 1), round(max(lava_d or [0]), 1)], 'pillarStats': ps, 'pillarLog': s3['pillarLog'][-6:]}
+    # same colour ignored (no cooldown)
+    d.setup(640, 236); d.ev(f'{G}.resetPillars()'); d.ev(f'{G}.setMp(999)'); pre = d.snap(); d.stroke(0, [(600, 150), (680, 150)], step=6); d.wait(200); s = d.snap(); bz = pillar('brazier')
+    C['h_pillar_same_colour_ignored'] = {'pass': bz['state'] == 'ready' and s['pillarStats']['sameIgnored'] > pre['pillarStats']['sameIgnored'] and s['pillarStats']['binary'] == pre['pillarStats']['binary'] and s['pillarStats']['triple'] == pre['pillarStats']['triple'], 'brazier': bz, 'pillarStats': s['pillarStats']}
+    # triple: fire cells near the rune (earth) pillar, then a water line touches it -> enlarged pillar cataclysm, 15 s cooldown
+    d.setup(976, 380); d.ev(f'{G}.resetPillars()'); d.ev(f'{G}.setMp(999)')
+    for x in (930, 1000): d.ev(f'{G}.setEnemy({G}.spawn("gargoyle",{x},420),{{hp:900,maxHp:900,stunUntil:1e9}})')
+    d.stroke(0, [(920, 395), (1030, 395)], step=6); d.wait(150); d.stroke(1, [(976, 470), (976, 440)], step=4); d.wait(250); s = d.snap(); rn = pillar('rune')
+    cata = [r for r in s['reactions'] if r['kind'] == 'cataclysm' and r.get('path') == 'pillar']
+    if shots and shots.get('boss') and touch is False: pass
+    C['h_pillar_triple_cataclysm'] = {'pass': len(cata) == 1 and s['stats']['cata']['pillar'] == 1 and rn['state'] == 'cooldown' and 14 < rn['cooldownLeft'] <= 15 and rn['lastKind'] == 'cataclysm' and (cata[0].get('hits') or 0) >= 2 and s['pillarStats']['triple'] == 1, 'event': cata, 'rune': rn, 'pillarStats': s['pillarStats']}
+    # F8 resets pillars (keyboard on desktop; same hook on mobile)
+    if touch: d.ev(f'{G}.debugKey("F8")')
+    else: pg.keyboard.press('F8')
+    d.wait(80); C['h_pillar_F8_reset'] = {'pass': all(p['state'] == 'ready' for p in d.snap()['pillars'])}
+    # (i) ember bomber: arms near player (0.70 s), full blast; wall target when walled off; killed while arming -> spark only
+    d.setup(640, 340); b0 = d.snap()['stats']
+    eid = d.ev(f'{G}.spawn("ember_bomber",760,340,4)'); t0 = time.time(); arm_seen = None; armed_left = []
+    while time.time() - t0 < 4:
+        s = d.snap(); e = [q for q in s['enemies'] if q['id'] == eid]
+        if e and e[0]['arming']: arm_seen = arm_seen or s['time']; armed_left.append(e[0]['armLeft'])
+        if not e: break
+        d.wait(50)
+    s = d.snap(); bl = s['bomberLog'][-1] if s['bomberLog'] else None
+    full_ok = s['stats']['bomberArms'] - b0['bomberArms'] >= 1 and s['stats']['bomberBlasts'] - b0['bomberBlasts'] == 1 and bl and bl['full'] and 0.6 <= bl['armed'] <= 0.8 and not any(q['id'] == eid for q in s['enemies'])
+    # walled off: earth ring around the player, bomber outside targets a wall cell and blasts it
+    d.setup(640, 340); d.ev(f'{G}.game.player.maxMp=999'); d.ev(f'{G}.setMp(999)')
+    d.stroke(2, [(640 + 72 * math.cos(a / 28 * 2 * math.pi + 0.3), 340 + 60 * math.sin(a / 28 * 2 * math.pi + 0.3)) for a in range(30)]); d.wait(300)
+    w0 = sum(w['hp'] for w in d.ev(f'{G}.wallCells()')); sb = d.snap()['stats']
+    eid = d.ev(f'{G}.spawn("ember_bomber",470,340,4)'); t0 = time.time()
+    while time.time() - t0 < 7 and any(q['id'] == eid for q in d.snap()['enemies']): d.wait(100)
+    s = d.snap(); w1 = sum(w['hp'] for w in d.ev(f'{G}.wallCells()')); blw = s['bomberLog'][-1] if s['bomberLog'] else None
+    wall_ok = s['stats']['bomberWallTargets'] > sb['bomberWallTargets'] and s['stats']['bomberBlasts'] > sb['bomberBlasts'] and s['stats']['bomberWallCellsHit'] > sb['bomberWallCellsHit'] and w1 < w0 - 50 and s['stats']['wallAttackStarts'] == sb['wallAttackStarts']
+    d.ev(f'{G}.game.player.recomputeMax()')
+    # killed while arming -> small spark (fizzle), never a full blast
+    d.setup(640, 340); sb = d.snap()['stats']; eid = d.ev(f'{G}.spawn("ember_bomber",700,340,4)'); t0 = time.time()
+    while time.time() - t0 < 3:
+        e = [q for q in d.snap()['enemies'] if q['id'] == eid]
+        if e and e[0]['arming']: d.ev(f'{G}.killEnemy({eid})'); break
+        d.wait(30)
+    d.wait(100); s = d.snap(); blf = s['bomberLog'][-1] if s['bomberLog'] else None
+    fizzle_ok = s['stats']['bomberFizzles'] == sb['bomberFizzles'] + 1 and s['stats']['bomberBlasts'] == sb['bomberBlasts'] and blf and not blf['full']
+    # killed before arming -> nothing
+    d.setup(640, 340); sb = d.snap()['stats']; eid = d.ev(f'{G}.spawn("ember_bomber",900,340,4)'); d.wait(100); d.ev(f'{G}.killEnemy({eid})'); d.wait(100); s = d.snap()
+    quiet_ok = s['stats']['bomberFizzles'] == sb['bomberFizzles'] and s['stats']['bomberBlasts'] == sb['bomberBlasts']
+    C['i_ember_bomber'] = {'pass': bool(full_ok and wall_ok and fizzle_ok and quiet_ok), 'fullBlast': full_ok, 'armedSec': bl and bl['armed'], 'armLeftSamples': armed_left[:4], 'wallTarget': wall_ok, 'wallHpDrop': round(w0 - w1, 1), 'wallBlast': blw, 'fizzleWhenKilledArming': fizzle_ok, 'fizzleLog': blf, 'noBlastIfKilledBeforeArming': quiet_ok, 'stats': {k: s['stats'][k] for k in ('bomberArms', 'bomberBlasts', 'bomberFizzles', 'bomberWallTargets', 'bomberWallCellsHit', 'wallAttackStarts')}}
+    # (j) spore shroom split -> 2..3 sporelings (0 XP, never re-split); cap -> split fewer / none (splitCapped)
+    d.setup(640, 340); eid = d.ev(f'{G}.spawn("spore_shroom",760,340,3)'); d.wait(60); orbs0 = d.ev(f'{G}.game.combat.orbs.length')
+    pos = d.ev(f'(()=>{{const e={G}.game.enemies.list.find(q=>q.id=={eid}); {G}.killEnemy({eid}); {G}.pumpSplits(); return {{x:e.x,y:e.y,kids:{G}.game.enemies.list.filter(q=>q.splitFrom=={eid}).map(q=>Math.hypot(q.x-e.x,q.y-e.y))}}}})()')
+    d.wait(120); s = d.snap()
+    kids = [e for e in s['enemies'] if e['type'] == 'sporeling' and e['splitFrom'] == eid]; kd = [round(x, 1) for x in pos['kids']]
+    orbs1 = d.ev(f'{G}.game.combat.orbs.length')
+    for k in kids: d.ev(f'{G}.killEnemy({k["id"]})')
+    d.wait(120); s2 = d.snap(); orbs2 = d.ev(f'{G}.game.combat.orbs.length')
+    resplit = [e for e in s2['enemies'] if e['type'] == 'sporeling']
+    d.setup(640, 340); d.ev(f'(()=>{{for(let i=0;i<59;i++){G}.spawn("slime",300+(i%10)*20,120+Math.floor(i/10)*14,1)}})()'); d.ev(f'{G}.game.enemies.list.forEach(e=>e.stunUntil=1e9)')
+    sc0 = d.snap()['stats']['splitCapped']; eid = d.ev(f'{G}.spawn("spore_shroom",760,340,3)'); d.ev(f'{G}.killEnemy({eid})'); d.wait(120); s3 = d.snap()
+    capped_kids = len([e for e in s3['enemies'] if e['type'] == 'sporeling'])
+    C['j_shroom_split'] = {'pass': 2 <= len(kids) <= 3 and all(11.5 <= x <= 20.5 for x in kd) and orbs1 == orbs0 + 1 and orbs2 == orbs1 and not resplit and s3['stats']['splitCapped'] > sc0 and len(s3['enemies']) <= 60,
+        'sporelings': len(kids), 'distances': kd, 'xpOrbs(shroom,+sporelings)': [orbs0, orbs1, orbs2], 'reSplit': len(resplit), 'capCase': {'enemiesAtCap': len(s3['enemies']), 'sporelings': capped_kids, 'splitCapped': s3['stats']['splitCapped']}}
+    # (k) elite / Boss HP bars + debug spawn keys (F9 bomber at cursor, Shift+F9 shroom)
+    d.setup(640, 340); kid = d.ev(f'{G}.spawn("boar_king",780,300,6)'); d.ev(f'{G}.setEnemy({kid},{{stunUntil:1e9}})'); d.wait(150); s = d.snap(); bb1 = s['bossBar']
+    d.ev(f'{G}.game.combat.damage({G}.game.enemies.list.find(e=>e.id=={kid}),60,[0],"test")'); d.wait(100); bb1b = d.snap()['bossBar']
+    gid = d.ev(f'{G}.spawn("golem",520,300,10)'); d.ev(f'{G}.setEnemy({gid},{{stunUntil:1e9}})'); d.wait(150); s = d.snap(); bb2 = s['bossBar']
+    if touch: d.ev(f'{G}.debugKey("F9")'); d.ev(f'{G}.debugKey("F9",true)')
+    else:
+        c = d.w2c(700, 420); pg.mouse.move(c['x'], c['y']); d.wait(50); pg.keyboard.press('F9'); pg.keyboard.down('Shift'); pg.keyboard.press('F9'); pg.keyboard.up('Shift')
+    d.wait(100); ty = [e['type'] for e in d.snap()['enemies']]
+    C['k_elite_boss_bars'] = {'pass': bool(bb1 and bb1['type'] == 'boar_king' and bb1['maxHp'] == round(260 * (1 + 0.06 * 5)) and bb1b['hp'] < bb1['hp'] and bb2 and bb2['type'] == 'golem' and bb2['maxHp'] == round(1200 * (1 + 0.06 * 9)) and bb2['core'] is not None) and 'ember_bomber' in ty and 'spore_shroom' in ty,
+        'expectedMaxHp(spec §6.1 hpMul)': {'boar_king@w6': round(260 * 1.3), 'golem@w10': round(1200 * 1.54)}, 'eliteBar': bb1, 'eliteAfterHit': bb1b, 'bossBar': bb2, 'F9_spawned': [t for t in ty if t in ('ember_bomber', 'spore_shroom')]}
+    # reactions + Boss screenshot (desktop): pillar giant cyclone, lava wall, mud, elite + boss bar
+    if shots and shots.get('boss'):
+        d.setup(640, 236); d.ev(f'{G}.resetPillars()'); d.ev(f'{G}.game.player.maxMp=999'); d.ev(f'{G}.setMp(999)')
+        gid = d.ev(f'{G}.spawn("golem",760,250,10)'); d.ev(f'{G}.setEnemy({gid},{{stunUntil:1e9}})'); kid = d.ev(f'{G}.spawn("boar_king",500,270,6)'); d.ev(f'{G}.setEnemy({kid},{{stunUntil:1e9}})')
+        for (x, y) in ((560, 120), (700, 110), (580, 200), (720, 190), (430, 230)): d.ev(f'{G}.spawn("slime",{x},{y},2)')
+        d.ev(f'{G}.spawn("spore_shroom",820,320,3)'); d.ev(f'{G}.spawn("ember_bomber",470,180,4)'); d.ev(f'{G}.spawn("hexer",860,190,3)')
+        d.stroke(2, [(520, 300), (600, 300)], step=6); d.stroke(0, [(520, 302), (600, 302)], step=6)
+        d.stroke(1, [(690, 320), (780, 320)], step=6); d.stroke(2, [(690, 324), (780, 324)], step=6)
+        d.stroke(1, [(610, 150), (680, 150)], step=6); d.wait(650)
+        pg.screenshot(path=os.path.join(PREV, shots['boss'])); d.ev(f'{G}.game.player.recomputeMax()')
+
 def run(pw, name, vw, vh, touch, shots):
     browser = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = browser.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch, is_mobile=touch, device_scale_factor=1)
     pg = ctx.new_page(); errs = []; warns = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else (warns.append(m.text) if m.type == 'warning' else None))
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
-    pg.on('response', lambda r: errs.append(f'http {r.status} {r.url}') if r.status >= 400 else None)
+    reqs = []
+    pg.on('response', lambda r: (reqs.append((r.status, r.url)), errs.append(f'http {r.status} {r.url}') if r.status >= 400 else None))
+    pg.on('requestfailed', lambda r: errs.append(f'requestfailed {r.url}'))
     pg.goto(f'http://127.0.0.1:{PORT}/?seed=7&mute'); pg.wait_for_function('window.__ELEMENT_GAME__ && __ELEMENT_GAME__.game.ui'); pg.wait_for_timeout(600)
     d = Driver(pg, touch); R = {'viewport': [vw, vh], 'touch': touch, 'checks': {}}
     s0 = d.snap(); R['logical'] = [s0['logicalW'], s0['logicalH']]; R['scale'] = s0['scale']; R['palette'] = s0['palette']; R['spriteSource'] = s0['spriteSource']
@@ -79,6 +176,8 @@ def run(pw, name, vw, vh, touch, shots):
     hit = [h for h in s0['uiHits'] if h['action'] == 'start'][0]; c = d.l2c((hit['x0'] + hit['x1']) / 2, (hit['y0'] + hit['y1']) / 2); d.tap(c['x'], c['y']); d.wait(300)
     assert d.snap()['state'] == 'play', 'start failed'
     C = R['checks']
+    at = s0['atlas']; pngs = [u for st, u in reqs if u.endswith('.png')]; jsons = [u for st, u in reqs if u.endswith('.json')]
+    C['assets_preloaded_no_404'] = {'pass': at['failed'] == 0 and at['requests'] >= 30 and all(st == 200 or st == 304 for st, u in reqs) and at['qc']['offPalette'] == 0 and at['qc']['semiAlpha'] == 0, 'atlasRequests': at['requests'], 'frames': at['frames'], 'anims': at['anims'], 'paletteQC': at['qc'], 'httpResponses': len(reqs), 'pngs': len(pngs), 'jsons': len(jsons), 'non200': [(st, u) for st, u in reqs if st not in (200, 304)]}
     if touch:  # joystick + simultaneous draw (pointerId isolation)
         d.setup(); d.select(1); jz = d.snap()['layout']['joyZone']; jc = d.l2c(jz['x0'] + 70, jz['y1'] - 70); p0 = d.snap()['player']
         d.touch_ev('touchStart', [(jc['x'], jc['y'], 1)]); d.wait(50)
@@ -163,9 +262,10 @@ def run(pw, name, vw, vh, touch, shots):
     fl = s4['frameLog'][-30:]
     C['g_levelup'] = {'pass': s1['state'] == 'levelup' and len(s1['levelUp']['offer']) == 3 and len(cards) == 3 and s2['time'] == s1['time'] and s2['simSteps'] == s1['simSteps'] and s3['state'] == 'play' and (s3['time'] - s2['time']) <= 0.15 and max(fl) <= 2 and s4['player']['level'] == lv0['level'] + 1 and s4['player']['maxHp'] > lv0['maxHp'] and s4['player']['maxMp'] > lv0['maxMp'],
         'offer': s1['levelUp']['offer'], 'simTimeFrozen': [s1['time'], s2['time']], 'simTimeJustAfterPick': s3['time'], 'deltaOnResume': round(s3['time'] - s2['time'], 3), 'stepsPerFrameAfterResume(max)': max(fl), 'picked': s4['cards'][-1] if s4['cards'] else None, 'hp': [lv0['maxHp'], s4['player']['maxHp']], 'mp': [lv0['maxMp'], s4['player']['maxMp']], 'level': [lv0['level'], s4['player']['level']], 'cardHits': len(cards), 'simStepsFrozen': [s1['simSteps'], s2['simSteps']], 'stateAfterPick': s3['state']}
+    v02_checks(d, pg, touch, shots, C)
     # free play screenshot: real waves running, then results via death
-    d.ev('(()=>{const G=__ELEMENT_GAME__;G.setGod(true);G.clearMagic();G.setPlayer(640,340);G.setMp(G.game.player.maxMp)})()'); d.ev('__ELEMENT_GAME__.game.spawner.forceNextWave()'); d.ev('__ELEMENT_GAME__.game.spawner.forceNextWave()')
-    d.wait(2500)
+    d.ev('(()=>{const G=__ELEMENT_GAME__;G.setGod(true);G.clearEnemies();G.clearMagic();G.resetPillars();G.setPlayer(640,340);G.setMp(G.game.player.maxMp);G.setSpawning(true);const sp=G.game.spawner;sp.runTime=3*30-0.5;})()')
+    d.wait(5000)
     mpfill = lambda: d.ev('__ELEMENT_GAME__.setMp(__ELEMENT_GAME__.game.player.maxMp)')
     d.stroke(1, [(560, 420), (720, 420)], step=8); d.stroke(2, [(560, 424), (720, 424)], step=8); mpfill()
     d.stroke(2, [(560, 260), (720, 260)], step=8); d.stroke(0, [(560, 262), (720, 262)], step=8); mpfill()
@@ -187,8 +287,8 @@ def run(pw, name, vw, vh, touch, shots):
 try:
     before = {p: os.path.getmtime(os.path.join(PREV, p)) for p in PROTECTED if os.path.exists(os.path.join(PREV, p))}
     with sync_playwright() as pw:
-        REPORT['runs']['desktop_16x9'] = run(pw, 'desktop', 1280, 720, False, {'play': 'mvp_01_desktop_16x9.png', 'chaos': None, 'level': 'mvp_04_levelup_cards.png'})
-        REPORT['runs']['mobile_20x9'] = run(pw, 'mobile', 915, 412, True, {'play': 'mvp_02_mobile_20x9.png', 'chaos': 'mvp_03_reactions_chaos.png'})
+        REPORT['runs']['desktop_16x9'] = run(pw, 'desktop', 1280, 720, False, {'play': 'v02_01_desktop_16x9.png', 'chaos': None, 'level': 'v02_04_levelup_cards.png', 'boss': 'v02_03_reactions_boss.png'})
+        REPORT['runs']['mobile_20x9'] = run(pw, 'mobile', 915, 412, True, {'play': 'v02_02_mobile_20x9.png', 'chaos': None})
     REPORT['protectedPreviewsUntouched'] = all(os.path.getmtime(os.path.join(PREV, p)) == t for p, t in before.items())
 finally:
     srv.shutdown(); srv.server_close()
@@ -197,5 +297,5 @@ for k, r in REPORT['runs'].items():
     print(k, 'PASS' if r['pass'] else 'FAIL', 'logical', r['logical'], 'errors', len(r['consoleErrors']))
     for n, c in r['checks'].items(): print('  ', 'ok ' if c['pass'] else 'BAD', n, json.dumps({x: y for x, y in c.items() if x != 'pass'}, ensure_ascii=False)[:400])
     if r['consoleErrors']: print('   errors:', r['consoleErrors'][:5])
-print('protected previews untouched:', REPORT.get('protectedPreviewsUntouched'))
-sys.exit(0 if all(r['pass'] for r in REPORT['runs'].values()) else 1)
+print('protected previews untouched:', REPORT.get('protectedPreviewsUntouched'), len(PROTECTED), 'files')
+sys.exit(0 if all(r['pass'] for r in REPORT['runs'].values()) and REPORT.get('protectedPreviewsUntouched') else 1)

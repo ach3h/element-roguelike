@@ -1,0 +1,95 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "rune_flash",
+ "width": 40,
+ "height": 40,
+ "palette": {
+  "k": "#0d0b14",
+  "W": "#ffffff",
+  "w": "#fff1c9",
+  "j": "#a6ecff",
+  "e": "#ffd23d"
+ },
+ "symbols": {
+  "dot": [
+   "W"
+  ]
+ },
+ "effects": {
+  "flash": {
+   "frames": 6,
+   "duration": 50,
+   "seed": 2,
+   "looks": {
+    "f": {
+     "colors": [
+      "j",
+      "w",
+      "W"
+     ],
+     "thresholds": [
+      0.25,
+      0.55,
+      0.85
+     ]
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "layers": [
+    {
+     "kind": "star",
+     "look": "f",
+     "at": [
+      20,
+      20
+     ],
+     "frames": [
+      0,
+      5
+     ],
+     "radius": [
+      14,
+      17,
+      10,
+      4
+     ],
+     "points": 4,
+     "width": 3,
+     "ratio": 0.45,
+     "power": [
+      1.4,
+      1.2,
+      0.8,
+      0.3
+     ],
+     "ease": "linear"
+    },
+    {
+     "kind": "ring",
+     "look": "f",
+     "at": [
+      20,
+      20
+     ],
+     "frames": [
+      1,
+      5
+     ],
+     "radius": [
+      4,
+      16
+     ],
+     "width": 2,
+     "power": [
+      1.2,
+      0.2
+     ]
+    }
+   ]
+  }
+ }
+}

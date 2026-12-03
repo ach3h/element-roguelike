@@ -1,0 +1,9 @@
+{
+  "theme": "shadow_sanctum",
+  "w": 1280, "h": 640, "seed": 11,
+  "walls": { "top": 44, "side": 20, "bottom": 12 },
+  "playable": { "x0": 22, "y0": 50, "x1": 1258, "y1": 626 },
+  "runeCircle": { "x": 640, "y": 320, "r": 124, "squash": 0.5 },
+  "columns": [ { "x": 150, "y": 120 }, { "x": 1130, "y": 120 }, { "x": 150, "y": 600 }, { "x": 1130, "y": 600 } ],
+  "playerSpawn": { "x": 640, "y": 320 }
+}

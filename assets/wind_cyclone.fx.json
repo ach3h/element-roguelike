@@ -1,0 +1,324 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "wind_cyclone",
+ "width": 88,
+ "height": 88,
+ "palette": {
+  "k": "#0d0b14",
+  "q": "#134a4f",
+  "r": "#23938a",
+  "s": "#5fe0c0",
+  "t": "#c6fff0",
+  "W": "#ffffff",
+  "n": "#8a5a33",
+  "o": "#c08a52",
+  "z": "#52492a"
+ },
+ "symbols": {
+  "mote": [
+   "W"
+  ],
+  "mote2": [
+   "t"
+  ],
+  "fleck": [
+   "s"
+  ],
+  "leaf": [
+   "oz"
+  ],
+  "leaf2": [
+   "n",
+   "z"
+  ],
+  "spark": [
+   ".W.",
+   "WtW",
+   ".W."
+  ]
+ },
+ "effects": {
+  "loop": {
+   "frames": 16,
+   "duration": 70,
+   "loop": true,
+   "seed": 5,
+   "looks": {
+    "core": {
+     "colors": [
+      "k",
+      "q"
+     ],
+     "thresholds": [
+      0.2,
+      0.55
+     ]
+    },
+    "rim": {
+     "colors": [
+      "q",
+      "r",
+      "s",
+      "t",
+      "W"
+     ],
+     "thresholds": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      0.93
+     ],
+     "dither": 0.35
+    },
+    "wisp": {
+     "colors": [
+      "r",
+      "s",
+      "t"
+     ],
+     "thresholds": [
+      0.3,
+      0.6,
+      0.9
+     ],
+     "front": true
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "layers": [
+    {
+     "kind": "burst",
+     "look": "core",
+     "at": [
+      44,
+      62
+     ],
+     "radius": 22,
+     "squash": [
+      1,
+      0.36
+     ],
+     "noise": 0.35,
+     "scale": 5,
+     "boil": 6
+    },
+    {
+     "kind": "aura",
+     "look": "rim",
+     "at": [
+      44,
+      62
+     ],
+     "around": [
+      22,
+      8
+     ],
+     "width": 3,
+     "rise": 1,
+     "noise": 0.5,
+     "scale": 4,
+     "boil": 8
+    },
+    {
+     "kind": "aura",
+     "look": "rim",
+     "at": [
+      47,
+      46
+     ],
+     "around": [
+      14,
+      5
+     ],
+     "width": 2.5,
+     "rise": 1,
+     "noise": 0.5,
+     "scale": 4,
+     "boil": 8,
+     "seed": 3
+    },
+    {
+     "kind": "aura",
+     "look": "rim",
+     "at": [
+      51,
+      32
+     ],
+     "around": [
+      8,
+      3
+     ],
+     "width": 2,
+     "rise": 1,
+     "noise": 0.5,
+     "scale": 4,
+     "boil": 8,
+     "seed": 5
+    },
+    {
+     "kind": "slash",
+     "look": "rim",
+     "at": [
+      44,
+      54
+     ],
+     "radius": 24,
+     "width": 3,
+     "arc": [
+      200,
+      340
+     ],
+     "squash": [
+      1,
+      0.45
+     ],
+     "noise": 0.3,
+     "scale": 4
+    },
+    {
+     "kind": "slash",
+     "look": "rim",
+     "at": [
+      44,
+      62
+     ],
+     "radius": 32,
+     "width": 2,
+     "arc": [
+      20,
+      160
+     ],
+     "squash": [
+      1,
+      0.38
+     ],
+     "noise": 0.3,
+     "scale": 4,
+     "power": 0.8
+    }
+   ],
+   "emitters": [
+    {
+     "at": [
+      44,
+      50
+     ],
+     "ring": {
+      "radius": [
+       26,
+       36
+      ],
+      "outward": true,
+      "squash": [
+       1,
+       0.55
+      ]
+     },
+     "angle": [
+      80,
+      100
+     ],
+     "rate": 3,
+     "speed": [
+      0.8,
+      1.2
+     ],
+     "life": [
+      10,
+      14
+     ],
+     "attract": {
+      "at": [
+       44,
+       48
+      ],
+      "strength": 0.22,
+      "swirl": 0.25
+     },
+     "drag": 0.04,
+     "trail": {
+      "color": "r",
+      "length": 3
+     },
+     "shapes": [
+      "mote",
+      "mote2",
+      "fleck",
+      "leaf",
+      "leaf2"
+     ]
+    },
+    {
+     "at": [
+      44,
+      44
+     ],
+     "ring": {
+      "radius": [
+       6,
+       10
+      ]
+     },
+     "rate": 1,
+     "speed": [
+      0.2,
+      0.4
+     ],
+     "life": [
+      10,
+      14
+     ],
+     "drag": 0.06,
+     "attract": {
+      "at": [
+       44,
+       44
+      ],
+      "strength": 0.02,
+      "swirl": 0.14
+     },
+     "turbulence": {
+      "strength": 0.08,
+      "scale": 7
+     },
+     "blob": {
+      "look": "wisp",
+      "radius": [
+       2.2,
+       3,
+       1.6
+      ],
+      "power": [
+       1.2,
+       0.55
+      ]
+     }
+    },
+    {
+     "at": [
+      44,
+      40
+     ],
+     "area": [
+      16,
+      24
+     ],
+     "rate": 0.3,
+     "life": [
+      3,
+      4
+     ],
+     "speed": 0,
+     "shapes": [
+      "spark"
+     ]
+    }
+   ]
+  }
+ }
+}

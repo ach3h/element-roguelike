@@ -1,0 +1,295 @@
+{
+  "frames": {
+    "loop-0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-1": {
+      "frame": {
+        "x": 100,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-2": {
+      "frame": {
+        "x": 200,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-3": {
+      "frame": {
+        "x": 300,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-4": {
+      "frame": {
+        "x": 400,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-5": {
+      "frame": {
+        "x": 500,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-6": {
+      "frame": {
+        "x": 600,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-7": {
+      "frame": {
+        "x": 700,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-8": {
+      "frame": {
+        "x": 0,
+        "y": 48,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-9": {
+      "frame": {
+        "x": 100,
+        "y": 48,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-10": {
+      "frame": {
+        "x": 200,
+        "y": 48,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    },
+    "loop-11": {
+      "frame": {
+        "x": 300,
+        "y": 48,
+        "w": 100,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 48
+      },
+      "duration": 100
+    }
+  },
+  "animations": {
+    "loop": {
+      "frames": [
+        "loop-0",
+        "loop-1",
+        "loop-2",
+        "loop-3",
+        "loop-4",
+        "loop-5",
+        "loop-6",
+        "loop-7",
+        "loop-8",
+        "loop-9",
+        "loop-10",
+        "loop-11"
+      ],
+      "loop": true,
+      "duration": 1200
+    }
+  },
+  "meta": {
+    "app": "Pixelbolt",
+    "version": "1",
+    "image": "mud_bog.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 800,
+      "h": 96
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "loop",
+        "from": 0,
+        "to": 11,
+        "direction": "forward"
+      }
+    ]
+  }
+}

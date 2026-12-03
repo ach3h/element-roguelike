@@ -106,11 +106,16 @@ export class ReactionSystem {
     return z;
   }
   cataclysm(comp, path) {
-    const G = this.grid, def = this.cfg.reactionById.cataclysm, m = this.g.mods, now = this.g.time, burst = def.onBurst;
+    const def = this.cfg.reactionById.cataclysm, m = this.g.mods, burst = def.onBurst;
     const dil = burst.dilateCells + (m.cataDilateAdd || 0);
     const B = this.dilate(comp, dil), A = this.dilate(comp, burst.aftershockDilate);
-    const gB = this.geom(B), gc = this.geom(comp);
-    // consume: elements, walls, involved reaction zones
+    const gc = this.geom(comp);
+    this.burst(B, A, gc.cx, gc.cy, this.geom(B).r, path, comp.length, null);
+  }
+  // shared Cataclysm resolution: consume elements / walls (the only path that eats lava walls) / involved zones,
+  // lock cells, lay the aftershock zone, then let Game resolve burst damage + knock-up.
+  burst(B, A, cx, cy, r, path, cells, extra) {
+    const G = this.grid, def = this.cfg.reactionById.cataclysm, m = this.g.mods, now = this.g.time;
     const involved = new Set();
     for (const i of B) { G.ttl[FIRE][i] = 0; G.ttl[WATER][i] = 0; G.ttl[EARTH][i] = 0; if (G.reactZone[i]) involved.add(G.reactZone[i]); if (G.solidKind[i]) G.removeSolid(i); this.cataLock[i] = def.lockSec; G.reactLock[i] = def.lockSec; }
     // consume only the blasted part of involved zones; the rest of a long zone stays alive and can chain further
@@ -121,11 +126,33 @@ export class ReactionSystem {
       if (keep.length < (m.minReactCells ?? this.cfg.tuning.minReactCells)) this.removeZone(z, true);
       else { for (const i of z.cells) if (eaten.has(i) && G.reactZone[i] === z.id) G.reactZone[i] = 0; z.cells = keep; const gk = this.geom(keep); z.cx = gk.cx; z.cy = gk.cy; z.r = gk.r; }
     }
-    const id = this.nextId++; const dur = def.duration * (m.reactionDurMul || 1);
-    for (const i of A) G.reactZone[i] = id;
-    const z = { id, kind: 'aftershock', cells: A, ttl: dur, dur, cx: gc.cx, cy: gc.cy, r: this.geom(A).r, born: now };
+    const id = this.nextId++; if (this.nextId > 65000) this.nextId = 1; const dur = def.duration * (m.reactionDurMul || 1);
+    for (const i of A) { G.reactZone[i] = id; this.cataLock[i] = Math.max(this.cataLock[i], def.lockSec); }
+    const z = { id, kind: 'aftershock', cells: A, ttl: dur, dur, cx, cy, r: this.geom(A).r, born: now, xl: !!extra };
     this.zones.set(id, z);
-    this.g.onCataclysm({ cx: gc.cx, cy: gc.cy, r: gB.r, path, cells: comp.length, zone: z });
+    this.g.onCataclysm({ cx, cy, r, path, cells, zone: z, ...(extra || {}) });
+    return z;
+  }
+  // ---------- resonance pillars (§4.5.2): enlarged reactions centred on a pillar ----------
+  discCells(cx, cy, R, inner = 0) { const G = this.grid; return G.circleCells(cx, cy, R).filter((i) => !G.staticBlock[i] && (inner <= 0 || Math.hypot((i % G.W) * G.CELL + 4 - cx, ((i / G.W) | 0) * G.CELL + 4 - cy) >= inner)); }
+  forceBinary(kind, cx, cy, R, opts = {}) {
+    const G = this.grid, def = this.cfg.reactionById[kind], m = this.g.mods, now = this.g.time;
+    const D = this.discCells(cx, cy, R, opts.inner || 0);
+    const [a, b] = { wind: [FIRE, WATER], lava: [FIRE, EARTH], mud: [WATER, EARTH] }[kind];
+    let dur = def.duration * (m.reactionDurMul || 1);
+    if (kind === 'wind') dur += m.windDurAdd || 0; if (kind === 'lava') dur += m.lavaDurAdd || 0; if (kind === 'mud') dur += m.mudDurAdd || 0;
+    const id = this.nextId++; if (this.nextId > 65000) this.nextId = 1;
+    for (const i of D) { G.ttl[a][i] = 0; G.ttl[b][i] = 0; G.reactLock[i] = Math.max(0, def.lockSec - (m.lockReduce || 0)); G.reactZone[i] = id; }
+    if (kind === 'mud') for (const i of D) if (G.solidKind[i] === SOLID_EARTH) G.removeSolid(i);
+    if (kind === 'lava') G.convertToLava(D, this.cfg.tuning.earthCellHp * def.cellHpMul * (m.lavaHpMul || 1), dur + 0.1, now);
+    const z = { id, kind, cells: D, ttl: dur, dur, cx, cy, r: R, born: now, xl: true, pillar: opts.pillar, inner: opts.inner || 0 };
+    this.zones.set(id, z);
+    this.g.onReaction(kind, z, 'pillar');
+    return z;
+  }
+  forceCataclysm(cx, cy, R, Rafter, opts = {}) {
+    const B = this.discCells(cx, cy, R), A = this.discCells(cx, cy, Rafter);
+    return this.burst(B, A, cx, cy, R, 'pillar', B.length, { pillar: opts.pillar || true });
   }
   removeZone(z, silent) {
     const G = this.grid;

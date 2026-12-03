@@ -1,0 +1,23 @@
+{
+  "_note": "mvp_spec v0.2.0 §4.5.2 / §7.5. Pillar (x,y) = base-circle centre; sprite 32x44 is drawn bottom-centre at y + spriteFootOffset.",
+  "pillarCount": 3,
+  "radius": 15,
+  "rangeMul": 1.45,
+  "baseReactRadius": 80,
+  "senseRadius": 80,
+  "binaryCooldown": 10,
+  "tripleCooldown": 15,
+  "tripleResonance": true,
+  "lavaRingInnerPad": 4,
+  "aftershockRadiusFrac": 0.85,
+  "spriteFootOffset": 6,
+  "pillars": [
+    { "id": "brazier", "name": "常燃火盆", "element": 0, "x": 640, "y": 152, "sprite": { "ready": "pillar_fire_active.png",  "cooldown": "pillar_fire_cooldown.png" } },
+    { "id": "spring",  "name": "涌泉石碑", "element": 1, "x": 304, "y": 448, "sprite": { "ready": "pillar_water_active.png", "cooldown": "pillar_water_cooldown.png" } },
+    { "id": "rune",    "name": "符文岩柱", "element": 2, "x": 976, "y": 448, "sprite": { "ready": "pillar_earth_active.png", "cooldown": "pillar_earth_cooldown.png" } }
+  ],
+  "twoPillarLayout": [
+    { "id": "brazier", "x": 400, "y": 320 },
+    { "id": "spring",  "x": 880, "y": 320 }
+  ]
+}

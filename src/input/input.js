@@ -5,10 +5,10 @@ import { inRect } from '../ui/layout.js';
 export class Input {
   constructor(game, canvas) {
     this.g = game; this.cv = canvas; this.roles = new Map(); this.keys = new Set(); this.joy = null; this.drawPointerId = null;
-    this.state = { moveVec: { x: 0, y: 0 } }; this.lockUntil = 0; this.trace = [];
+    this.state = { moveVec: { x: 0, y: 0 } }; this.lockUntil = 0; this.trace = []; this.hover = null;
     const o = { passive: false };
     canvas.addEventListener('pointerdown', (e) => this.down(e), o);
-    canvas.addEventListener('pointermove', (e) => this.move(e), o);
+    canvas.addEventListener('pointermove', (e) => { this.hover = this.pt(e); this.move(e); }, o);
     canvas.addEventListener('pointerup', (e) => this.up(e, false), o);
     canvas.addEventListener('pointercancel', (e) => this.up(e, true), o);
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());

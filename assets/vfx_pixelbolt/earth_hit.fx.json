@@ -1,0 +1,148 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "earth_hit",
+ "width": 48,
+ "height": 48,
+ "palette": {
+  "k": "#0d0b14",
+  "l": "#2b1a1e",
+  "m": "#5a3426",
+  "n": "#8a5a33",
+  "o": "#c08a52",
+  "p": "#e8c483",
+  "P": "#343a52",
+  "Q": "#4a536e",
+  "R": "#6b7591"
+ },
+ "symbols": {
+  "chip": [
+   "on",
+   "nm"
+  ],
+  "chip2": [
+   "n"
+  ],
+  "pebble": [
+   "p"
+  ]
+ },
+ "effects": {
+  "hit": {
+   "frames": 10,
+   "duration": 60,
+   "seed": 4,
+   "looks": {
+    "dust": {
+     "colors": [
+      "P",
+      "Q",
+      "R"
+     ],
+     "thresholds": [
+      0.25,
+      0.55,
+      0.85
+     ],
+     "light": [
+      -0.5,
+      -1
+     ],
+     "lit": {
+      "colors": [
+       "o"
+      ],
+      "thresholds": [
+       0.85
+      ]
+     }
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "emitters": [
+    {
+     "at": [
+      24,
+      30
+     ],
+     "area": [
+      12,
+      6
+     ],
+     "burst": 10,
+     "angle": [
+      200,
+      340
+     ],
+     "speed": [
+      1.2,
+      2.6
+     ],
+     "gravity": [
+      0,
+      0.3
+     ],
+     "floor": 42,
+     "bounce": 0.3,
+     "life": [
+      6,
+      8
+     ],
+     "spin": [
+      -45,
+      45
+     ],
+     "shapes": [
+      "chip",
+      "chip2",
+      "pebble"
+     ]
+    },
+    {
+     "at": [
+      24,
+      34
+     ],
+     "area": [
+      20,
+      4
+     ],
+     "burst": 7,
+     "angle": [
+      190,
+      350
+     ],
+     "speed": [
+      0.6,
+      1.2
+     ],
+     "drag": 0.1,
+     "gravity": [
+      0,
+      -0.03
+     ],
+     "life": [
+      6,
+      8
+     ],
+     "blob": {
+      "look": "dust",
+      "radius": [
+       2,
+       4,
+       4,
+       2
+      ],
+      "power": [
+       1.1,
+       0.6
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

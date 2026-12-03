@@ -1,0 +1,29 @@
+{
+  "_note": "v3.1 true-pixel art pack. Every PNG/JSON here is preloaded before the game starts (any non-200 = fatal console.error). Atlas = TexturePacker/Pixelbolt hash JSON; frames are cut 1:1 (NEAREST, no scaling).",
+  "palette": "assets/sprites_v3/export/palette_er64.json",
+  "atlases": {
+    "v3":         { "json": "assets/sprites_v3/export/sprites_v3_sheet.json", "image": "assets/sprites_v3/export/sprites_v3_sheet.png", "pivot": "bottom" },
+    "walls":      { "json": "assets/sprites_pxl/export/walls.json", "image": "assets/sprites_pxl/export/walls.png", "pivot": "bottom" },
+    "hud":        { "json": "assets/sprites_pxl/export/hud.json", "image": "assets/sprites_pxl/export/hud.png" },
+    "fire_wall":  { "json": "assets/vfx_pixelbolt/export/fire_wall.atlas.json", "image": "assets/vfx_pixelbolt/export/fire_wall_sheet_1x.png" },
+    "water_pool": { "json": "assets/vfx_pixelbolt/export/water_pool.atlas.json", "image": "assets/vfx_pixelbolt/export/water_pool_sheet_1x.png" },
+    "mud_bog":    { "json": "assets/vfx_pixelbolt/export/mud_bog.atlas.json", "image": "assets/vfx_pixelbolt/export/mud_bog_sheet_1x.png" },
+    "lava_fx":    { "json": "assets/vfx_pixelbolt/export/lava_wall_fx.atlas.json", "image": "assets/vfx_pixelbolt/export/lava_wall_fx_sheet_1x.png" },
+    "wind":       { "json": "assets/vfx_pixelbolt/export/wind_cyclone.atlas.json", "image": "assets/vfx_pixelbolt/export/wind_cyclone_sheet_1x.png" },
+    "wind_xl":    { "json": "assets/runtime/vfx/wind_cyclone_xl.atlas.json", "image": "assets/runtime/vfx/wind_cyclone_xl_sheet_1x.png" },
+    "cataclysm":  { "json": "assets/vfx_pixelbolt/export/cataclysm.atlas.json", "image": "assets/vfx_pixelbolt/export/cataclysm_sheet_1x.png" },
+    "earth_hit":  { "json": "assets/vfx_pixelbolt/export/earth_hit.atlas.json", "image": "assets/vfx_pixelbolt/export/earth_hit_sheet_1x.png" },
+    "rune_flash": { "json": "assets/vfx_pixelbolt/export/rune_flash.atlas.json", "image": "assets/vfx_pixelbolt/export/rune_flash_sheet_1x.png" }
+  },
+  "images": {
+    "arena": "assets/runtime/sanctum_arena_1280x640.png",
+    "hero_fire_cast": "assets/runtime/hero_fire_cast.png",
+    "hero_earth_cast": "assets/runtime/hero_earth_cast.png",
+    "pillar_fire_active.png": "assets/sprites_v3/export/pillars/pillar_fire_active.png",
+    "pillar_fire_cooldown.png": "assets/sprites_v3/export/pillars/pillar_fire_cooldown.png",
+    "pillar_water_active.png": "assets/sprites_v3/export/pillars/pillar_water_active.png",
+    "pillar_water_cooldown.png": "assets/sprites_v3/export/pillars/pillar_water_cooldown.png",
+    "pillar_earth_active.png": "assets/sprites_v3/export/pillars/pillar_earth_active.png",
+    "pillar_earth_cooldown.png": "assets/sprites_v3/export/pillars/pillar_earth_cooldown.png"
+  }
+}

@@ -52,7 +52,8 @@ export class Combat {
     if (e.def.armor) a = Math.max(a - e.def.armor, a * 0.2);
     if (e.type === 'golem' && tags.length) { const core = e.core; const beat = { 0: 1, 1: 2, 2: 0 }; // core X: tag X x0.25; element that beats X x1.5 (水克火, 土克水, 火克土)
       let s = 0; for (const t of tags) s += t === core ? 0.25 : t === beat[core] ? 1.5 : 1.0; a *= s / tags.length; }
-    e.hp -= a; e.flashUntil = g.time + 0.08; e.lastHitSrc = src;
+    e.hp -= a; e.lastHitSrc = src;
+    if (g.time - (e.lastFlashAt ?? -9) > 0.25) { e.flashUntil = g.time + 0.06; e.lastFlashAt = g.time; } // visual: DoT ticks must not keep the sprite white
     g.stats.damage[src] = (g.stats.damage[src] || 0) + a;
     if (!opts.silent && (a >= 2 || opts.reflect)) g.fx.damageNumber(e.x, e.y - e.def.h, a, opts.reflect ? 'foe1' : 'cream');
     if (e.hp <= 0) this.kill(e, src);
@@ -62,6 +63,9 @@ export class Combat {
     const g = this.g; g.stats.kills++; g.stats.killsBy[src] = (g.stats.killsBy[src] || 0) + 1;
     if (e.def.xp) this.orbs.push({ x: e.x, y: e.y, val: e.def.xp, life: g.cfg.tuning.xpOrbLife, vx: (Math.random() - 0.5) * 30, vy: -20 });
     const magic = !['contact', 'wallCrash'].includes(src); if (magic && g.mods.siphon) g.player.mp = Math.min(g.player.maxMp, g.player.mp + g.mods.siphon);
+    if (e.type === 'ember_bomber' && e.ai === 'arming' && !e.exploded) g.enemies.bomberExplode(e, false); // killed mid-arming: spark only
+    if (e.def.splitInto) g.enemies.queueSplit(e);
+    g.stats.killsByType[e.type] = (g.stats.killsByType[e.type] || 0) + 1; if (e.def.xp) g.stats.xpDropped += e.def.xp;
     g.fx.death(e); if (e.type === 'golem') g.onBossKilled();
   }
   knock(e, fromX, fromY, dist, dur = 0.25) {
@@ -93,6 +97,7 @@ export class Combat {
       const [cx, cy] = grid.cellOf(b.x, b.y); const z = grid.inb(cx, cy) ? g.reactions.zoneAt(cy * grid.W + cx) : null; const sm = z && z.kind === 'wind' ? g.cfg.reactionById.wind.projectileSlow : 1;
       b.x += b.vx * dt * sm; b.y += b.vy * dt * sm; b.life -= dt;
       const [nx, ny] = grid.cellOf(b.x, b.y);
+      if (g.pillars.blocksPoint(b.x, b.y, b.r)) { b.life = 0; g.stats.boltsOnPillar++; g.fx.boltPop(b.x, b.y); continue; }
       if (grid.isSolidC(nx, ny)) { if (grid.isWallC(nx, ny)) { const i = ny * grid.W + nx; const r = grid.damageSolid(i, b.wallDmg, g.time); g.stats.boltsBlocked++; g.fx.wallSpark(b.x, b.y, grid.solidKind[i] === SOLID_LAVA); if (r && r.type === 'break') r.by = 'bolt'; } b.life = 0; g.fx.boltPop(b.x, b.y); continue; }
       if (Math.hypot(p.x - b.x, p.y - 6 - b.y) < b.r + p.r + 1) { p.hurt(b.dmg, 'bolt'); b.life = 0; g.fx.boltPop(b.x, b.y); }
     }

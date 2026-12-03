@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "name": "earth_hit",
+  "width": 48,
+  "height": 48,
+  "palette": {
+    "k": "#0d0b14",
+    "l": "#2b1a1e",
+    "m": "#5a3426",
+    "n": "#8a5a33",
+    "o": "#c08a52",
+    "p": "#e8c483",
+    "P": "#343a52",
+    "Q": "#4a536e",
+    "R": "#6b7591"
+  },
+  "symbols": {
+    "chip": [
+      "on",
+      "nm"
+    ],
+    "chip2": ["n"],
+    "pebble": ["p"],
+    "chip_r315": ["nm"],
+    "chip_r135": ["mn"],
+    "chip_r45": [
+      "n",
+      "m"
+    ],
+    "chip_r270": [
+      "nm",
+      "on"
+    ],
+    "chip_r225": [
+      "m",
+      "n"
+    ],
+    "chip_r90": [
+      "no",
+      "mn"
+    ],
+    "chip_r180": [
+      "mn",
+      "no"
+    ],
+    "chip2_r225": ["n"],
+    "chip2_r90": ["n"],
+    "chip2_r315": ["n"],
+    "chip2_r180": ["n"],
+    "chip2_r270": ["n"],
+    "chip2_r135": ["n"],
+    "chip2_r45": ["n"],
+    "pebble_r180": ["p"],
+    "pebble_r90": ["p"],
+    "pebble_r270": ["p"],
+    "pebble_r135": ["p"],
+    "pebble_r225": ["p"],
+    "pebble_r45": ["p"],
+    "pebble_r315": ["p"]
+  },
+  "frames": [
+    {
+      "name": "hit-0",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 14,
+          "y": 32,
+          "rows": [
+            "oooooo..ooo...oo.",
+            "oooooR..ooP...ooP",
+            "ooRRRQ...P....PP.",
+            "QRPP.............",
+            ".P..............."
+          ]
+        },
+        { "op": "stamp", "symbol": "chip_r315", "x": 27, "y": 30 },
+        { "op": "stamp", "symbol": "chip_r135", "x": 22, "y": 28 },
+        { "op": "stamp", "symbol": "chip_r45", "x": 19, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 18, "y": 31 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 23, "y": 31 },
+        { "op": "stamp", "symbol": "chip_r45", "x": 21, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r225", "x": 26, "y": 28 },
+        { "op": "stamp", "symbol": "chip_r90", "x": 22, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 28, "y": 32 },
+        { "op": "stamp", "symbol": "chip_r225", "x": 26, "y": 28 }
+      ]
+    },
+    {
+      "name": "hit-1",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 12,
+          "y": 30,
+          "rows": [
+            "................oo.",
+            "..ooooooo.oooo..ooP",
+            "..oooRRRQPooRQ.oRRQ",
+            ".oRRRRRRRPPQQP..QQP",
+            "oRRRRRRRQ..PP......",
+            ".QRQ.PQP..........."
+          ]
+        },
+        { "op": "stamp", "symbol": "chip_r270", "x": 28, "y": 29 },
+        { "op": "stamp", "symbol": "chip_r180", "x": 21, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r90", "x": 18, "y": 25 },
+        { "op": "stamp", "symbol": "chip_r225", "x": 20, "y": 31 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 22, "y": 30 },
+        { "op": "stamp", "symbol": "chip_r45", "x": 21, "y": 25 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 23, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r45", "x": 20, "y": 27 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 30, "y": 31 },
+        { "op": "stamp", "symbol": "chip_r270", "x": 25, "y": 27 }
+      ]
+    },
+    {
+      "name": "hit-2",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 11,
+          "y": 29,
+          "rows": [
+            ".....ooo.........ooo.",
+            "..oooooooooooooooRRQP",
+            "..oooRRRRRQooRQQQRRQP",
+            ".oRRRRRRRRRQRRRQQQQQ.",
+            "oRRRRRRRRRRPQQQPPPP..",
+            "oRRRRRRRRRQ.PPP......",
+            ".PQRP.PQQP..........."
+          ]
+        },
+        { "op": "stamp", "symbol": "chip2_r225", "x": 30, "y": 28 },
+        { "op": "stamp", "symbol": "chip_r225", "x": 20, "y": 26 },
+        { "op": "stamp", "symbol": "chip2_r90", "x": 17, "y": 25 },
+        { "op": "stamp", "symbol": "chip_r180", "x": 22, "y": 31 },
+        { "op": "stamp", "symbol": "chip_r315", "x": 21, "y": 30 },
+        { "op": "stamp", "symbol": "chip_r45", "x": 20, "y": 25 },
+        { "op": "stamp", "symbol": "chip_r315", "x": 21, "y": 26 },
+        { "op": "stamp", "symbol": "chip2", "x": 19, "y": 28 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 32, "y": 30 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 26, "y": 26 }
+      ]
+    },
+    {
+      "name": "hit-3",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 11,
+          "y": 28,
+          "rows": [
+            ".................ooo.",
+            "....ooooo.....oooQQQP",
+            "..ooooRRRoQoooQRRRRQP",
+            ".oRRRRRRRRRQQRRRRRQQP",
+            "oRRRRRRRRRRRQRRQQPPP.",
+            "QRRRRRRRRRRQPQQPP....",
+            "PRRRQPPQRRQP.PP......",
+            ".PQP...PPPP.........."
+          ]
+        },
+        { "op": "stamp", "symbol": "chip2_r180", "x": 31, "y": 28 },
+        { "op": "stamp", "symbol": "chip2_r270", "x": 19, "y": 25 },
+        { "op": "stamp", "symbol": "chip2_r90", "x": 15, "y": 24 },
+        { "op": "stamp", "symbol": "chip2_r135", "x": 23, "y": 31 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 21, "y": 30 },
+        { "op": "stamp", "symbol": "chip2_r45", "x": 20, "y": 25 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 20, "y": 26 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 18, "y": 28 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 34, "y": 29 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 26, "y": 26 }
+      ]
+    },
+    {
+      "name": "hit-4",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 10,
+          "y": 27,
+          "rows": [
+            "..................ooo.",
+            ".......o.........oQQP.",
+            "..ooooooPooo...ooRRQQP",
+            "..ooooQQRRoQoooQRRRQQ.",
+            ".oRRRRRRRRRRQQQRRRQPP.",
+            "oRRRRRQQRRRRQPPQQQP...",
+            "PQRRRQPPQRRRQPPPPP....",
+            ".PQRQ...PPQQP.........",
+            "..P.......PP.........."
+          ]
+        },
+        { "op": "stamp", "symbol": "pebble_r180", "x": 32, "y": 28 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 18, "y": 24 },
+        { "op": "stamp", "symbol": "pebble_r90", "x": 14, "y": 23 },
+        { "op": "stamp", "symbol": "chip2_r90", "x": 25, "y": 31 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 19, "y": 30 },
+        { "op": "stamp", "symbol": "chip2_r90", "x": 19, "y": 25 },
+        { "op": "stamp", "symbol": "chip2", "x": 18, "y": 26 },
+        { "op": "stamp", "symbol": "pebble_r270", "x": 16, "y": 29 },
+        { "op": "stamp", "symbol": "pebble", "x": 36, "y": 29 },
+        { "op": "stamp", "symbol": "pebble", "x": 27, "y": 25 }
+      ]
+    },
+    {
+      "name": "hit-5",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 10,
+          "y": 26,
+          "rows": [
+            "...................o.",
+            ".................ooQP",
+            ".......o........oQQQP",
+            ".oooooooP......oRRRQP",
+            "ooooQoQQPPoQoooQRRQP.",
+            "ooRRRQPQPPRRQPPPQQP..",
+            "oRRRRP..PPQRQPPPQP...",
+            "PQRRQ....PQQQP..P....",
+            "..PP......PPP........"
+          ]
+        },
+        { "op": "stamp", "symbol": "pebble_r135", "x": 33, "y": 28 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 17, "y": 24 },
+        { "op": "stamp", "symbol": "pebble_r135", "x": 12, "y": 23 },
+        { "op": "stamp", "symbol": "chip2_r45", "x": 26, "y": 32 },
+        { "op": "stamp", "symbol": "chip2_r315", "x": 18, "y": 31 },
+        { "op": "stamp", "symbol": "pebble_r90", "x": 19, "y": 25 },
+        { "op": "stamp", "symbol": "chip2_r45", "x": 16, "y": 26 },
+        { "op": "stamp", "symbol": "pebble_r225", "x": 15, "y": 29 },
+        { "op": "stamp", "symbol": "pebble", "x": 37, "y": 28 },
+        { "op": "stamp", "symbol": "pebble", "x": 27, "y": 25 }
+      ]
+    },
+    {
+      "name": "hit-6",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 10,
+          "y": 26,
+          "rows": [
+            "...................o.",
+            ".................ooQP",
+            "................oQQQP",
+            ".ooo..oo.......ooPP..",
+            "ooooP.PP.......QQP...",
+            "oooRP.....PoQ..PPP...",
+            "oQRQ......oQQP.......",
+            "..P.......PPP........"
+          ]
+        },
+        { "op": "stamp", "symbol": "pebble", "x": 16, "y": 24 },
+        { "op": "stamp", "symbol": "pebble", "x": 28, "y": 33 },
+        { "op": "stamp", "symbol": "pebble", "x": 17, "y": 32 },
+        { "op": "stamp", "symbol": "pebble_r90", "x": 18, "y": 25 },
+        { "op": "stamp", "symbol": "pebble_r45", "x": 14, "y": 27 }
+      ]
+    },
+    {
+      "name": "hit-7",
+      "duration": 60,
+      "ops": [
+        {
+          "op": "grid",
+          "x": 11,
+          "y": 26,
+          "rows": [
+            "..................o",
+            "................ooP",
+            "...................",
+            ".o.............oP..",
+            ".oo............P...",
+            "oRP.......oQ.......",
+            "..........oQ......."
+          ]
+        },
+        { "op": "stamp", "symbol": "pebble_r45", "x": 15, "y": 24 },
+        { "op": "stamp", "symbol": "pebble_r315", "x": 29, "y": 34 },
+        { "op": "stamp", "symbol": "pebble", "x": 16, "y": 33 },
+        { "op": "stamp", "symbol": "pebble_r90", "x": 11, "y": 28 }
+      ]
+    },
+    { "name": "hit-8", "duration": 60 },
+    { "name": "hit-9", "duration": 60 }
+  ],
+  "animations": {
+    "hit": {
+      "frames": ["hit-0", "hit-1", "hit-2", "hit-3", "hit-4", "hit-5", "hit-6", "hit-7", "hit-8", "hit-9"],
+      "loop": false
+    }
+  }
+}

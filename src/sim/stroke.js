@@ -34,7 +34,7 @@ export class StrokeSystem {
     if (s.state === 'drawing') { s.state = reason === 'fizzle' ? 'fizzled' : 'ended'; s.endReason = reason; this.lastEnd = this.g.time; this.log.push({ id: s.id, element: s.element, samples: s.samples, nodes: s.nodes.length, mp: +s.mpSpent.toFixed(2), reason }); if (this.log.length > 50) this.log.shift(); }
     if (reason === 'up' || reason === 'cancel') this.stroke = null; // pointer released
   }
-  release() { if (this.stroke) { if (this.stroke.state === 'drawing') this.end('up'); this.stroke = null; } }
+  release() { if (this.stroke) { if (this.stroke.state === 'drawing') this.end('up'); this.stroke = null; this.lastReleaseAt = this.g.time; } }
   regenBlocked() { // no regen while drawing; regenDelay after end, regenDelayOnFizzle after fizzle
     if (this.drawing) return true; const m = this.g.mods; const t = this.g.time;
     if (t - this.lastFizzle < this.t.regenDelayOnFizzle + (m.regenDelayAdd || 0)) return true;
@@ -52,7 +52,7 @@ export class StrokeSystem {
         if (d < t.sampleSpacing) break;
         const ux = dx / d, uy = dy / d; const x = s.last.x + ux * t.sampleSpacing, y = s.last.y + uy * t.sampleSpacing;
         s.last.x = x; s.last.y = y; s.path.push({ x, y }); if (s.path.length > 200) s.path.shift();
-        const inRange = Math.hypot(x - p.x, y - p.y) <= t.castRange && x > 8 && y > 36 && x < t.arenaW - 8 && y < t.arenaH - 8;
+        const A = g.cfg.arena.playable; const inRange = Math.hypot(x - p.x, y - p.y) <= t.castRange && x > A.x0 - 6 && y > A.y0 - 6 && x < A.x1 + 6 && y < A.y1 + 6;
         s.outOfRange = !inRange; if (!inRange) continue;
         this.sample(s, x, y, ux, uy);
       }
@@ -71,6 +71,7 @@ export class StrokeSystem {
     const cost = this.sampleCost(n, redundant);
     if (!g.infiniteMp && p.mp < cost) { this.fizzle(s); return; }
     if (!g.infiniteMp) p.mp -= cost; s.mpSpent += cost; s.samples = n;
+    g.pillars.onSample(s, x, y); // §4.5.2: sample circle vs pillar circle (drawing is never blocked by pillars)
     // same-element merge (<5px from a live node): refresh instead of new node
     const dur = this.duration(e);
     for (const o of this.nodes) if (o.element === e && o.armed && o.ttl > 0 && Math.hypot(o.x - x, o.y - y) < t.mergeRadius) { o.ttl = Math.max(o.ttl, 0.5 * dur); grid.stampNode(o, o.ttl, this.stampOpts(), g.time); return; }

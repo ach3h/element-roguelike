@@ -1,18 +1,1 @@
-{
-  "logicalH": 360, "logicalWMin": 640, "logicalWMax": 840,
-  "arenaW": 1280, "arenaH": 640, "cell": 8, "spawnMargin": 40, "arenaInset": 16,
-  "joystickZoneMaxFrac": 0.32, "joystickZoneMaxDp": 220, "joystickRadiusDp": 56, "joystickDeadzone": 0.12,
-  "elementBtnDp": 72, "elementBtnGapDp": 8, "elementColumnDp": 96, "edgeGuardDp": 12, "btnDragOutDp": 20, "palmRadiusDp": 28,
-  "sampleSpacing": 8, "brushRadius": 10, "warmupSec": 0.2, "castRange": 180, "minStrokeStartDp": 4,
-  "maxSamplesPerFrame": 12, "penSmoothing": 0.6, "mergeRadius": 5,
-  "startCost": 4.0, "unitBase": 0.6, "tierThresholds": [20, 40], "tierMul": [1.0, 1.5, 2.2], "redundantMul": 1.5, "redundantFrac": 0.7,
-  "maxNodes": 60, "maxLiveNodes": 320, "maxLiveStrokes": 40, "maxParticles": 600,
-  "regenBase": 4.0, "regenPerMaxMP": 0.02, "regenDelay": 0.8, "regenDelayOnFizzle": 1.2, "calmBonus": 1.5, "calmRadius": 100,
-  "drawMoveSpeedMul": 0.8,
-  "zoneTick": 0.25, "reactHz": 10, "minReactCells": 4, "reactLock": 1.0,
-  "earthCellHp": 30, "lavaCellHpMul": 2.0, "lavaContactRange": 4, "lavaReflectDamage": 8,
-  "wallBlockTimer": 0.15, "minCataclysmCells": 4, "cataclysmLockSec": 2.0,
-  "flowFieldHz": 5, "flowCell": 16, "detourRatio": 1.6, "detourSlackCells": 4,
-  "enemyCap": 60, "xpPickupRadius": 40, "xpMagnetRadius": 90, "xpMagnetSpeed": 160, "xpOrbLife": 20,
-  "levelUpInputLockSec": 0.3, "waveSec": 30, "shakeCataclysm": 0.3
-}
+{"logicalH": 360, "logicalWMin": 640, "logicalWMax": 840, "arenaW": 1280, "arenaH": 640, "cell": 8, "spawnMargin": 40, "arenaInset": 16, "joystickZoneMaxFrac": 0.32, "joystickZoneMaxDp": 220, "joystickRadiusDp": 56, "joystickDeadzone": 0.12, "elementBtnDp": 72, "elementBtnGapDp": 8, "elementColumnDp": 96, "edgeGuardDp": 12, "btnDragOutDp": 20, "palmRadiusDp": 28, "sampleSpacing": 8, "brushRadius": 10, "warmupSec": 0.2, "castRange": 180, "minStrokeStartDp": 4, "maxSamplesPerFrame": 12, "penSmoothing": 0.6, "mergeRadius": 5, "startCost": 4.0, "unitBase": 0.6, "tierThresholds": [20, 40], "tierMul": [1.0, 1.5, 2.2], "redundantMul": 1.5, "redundantFrac": 0.7, "maxNodes": 60, "maxLiveNodes": 320, "maxLiveStrokes": 40, "maxParticles": 600, "regenBase": 4.0, "regenPerMaxMP": 0.02, "regenDelay": 0.8, "regenDelayOnFizzle": 1.2, "calmBonus": 1.5, "calmRadius": 100, "drawMoveSpeedMul": 0.8, "zoneTick": 0.25, "reactHz": 10, "minReactCells": 4, "reactLock": 1.0, "earthCellHp": 30, "lavaCellHpMul": 2.0, "lavaContactRange": 4, "lavaReflectDamage": 8, "wallBlockTimer": 0.15, "minCataclysmCells": 4, "cataclysmLockSec": 2.0, "flowFieldHz": 5, "flowCell": 16, "detourRatio": 1.6, "detourSlackCells": 4, "enemyCap": 60, "xpPickupRadius": 40, "xpMagnetRadius": 90, "xpMagnetSpeed": 160, "xpOrbLife": 20, "levelUpInputLockSec": 0.3, "waveSec": 30, "shakeCataclysm": 0.3, "pillarRadius": 15, "pillarRangeMul": 1.45, "pillarBinaryCooldown": 10, "pillarTripleCooldown": 15, "pillarSenseRadius": 80, "bomberArmSec": 0.7, "bomberExplodeWallDamage": 55, "shroomSplitMin": 2, "shroomSplitMax": 3}

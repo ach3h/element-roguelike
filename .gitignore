@@ -7,3 +7,5 @@ node_modules/
 tools-out/
 # deprecated v0 AI concept images (kept on disk for the art team, not shipped with the game)
 assets/archive_ai_v0_deprecated/
+# art build outputs that can be regenerated (box may wipe folders named out/); runtime copies live in assets/runtime/
+assets/**/out/

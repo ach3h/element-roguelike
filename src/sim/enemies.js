@@ -1,25 +1,44 @@
 // Enemies + wall-breaking AI (mvp_spec §6.1 / §6.1.1 / §6.2).
 // CHASE -> (blockedTimer >= 0.15s) -> ATTACK_WALL -> (gap) -> CHASE; CHARGE hits wall -> STUN -> ATTACK_WALL/CHASE;
 // HEXER: KITE -> (LOS or move blocked by wall) -> ATTACK_WALL (shoots wall cell) -> KITE.
+// v0.2.0 (§6.1.2): EMBER BOMBER never bashes: CHASE (player, or the blocking wall cell) -> ARMING 0.70 s -> full blast;
+// killed while arming = small spark splash. SPORE SHROOM splits into 2~3 sporelings on death (0 XP, never re-split).
 import { clamp, SOLID_LAVA, FIRE, WATER, EARTH } from '../core/util.js';
 
 let NEXT_ID = 1;
 const steerOut = { x: 0, y: 0, direct: true, bash: false };
 
 export class EnemySystem {
-  constructor(game) { this.g = game; this.list = []; this.defs = game.cfg.enemies.types; }
-  reset() { this.list.length = 0; }
+  constructor(game) { this.g = game; this.list = []; this.pending = []; this.defs = game.cfg.enemies.types; }
+  reset() { this.list.length = 0; this.pending.length = 0; }
   spawn(type, x, y, wave = 1) {
     const d = this.defs[type]; const hpMul = 1 + this.g.cfg.enemies.hpMulPerWave * (Math.max(1, wave) - 1);
     const e = { id: NEXT_ID++, type, def: d, x, y, r: d.radius, hp: d.hp * hpMul, maxHp: d.hp * hpMul, vx: 0, vy: 0, face: -1,
       ai: 'chase', blockedTimer: 0, wallTarget: -1, wallTimer: 0.2, contactTimer: 0, stunUntil: 0, knockUntil: 0, kbx: 0, kby: 0,
       knockupUntil: 0, knockupLand: 0, burnUntil: 0, burnTick: 0, wetUntil: 0, vulnUntil: 0, rootUntil: 0, rootImmuneUntil: 0, mudTime: 0,
       flashUntil: 0, hitTint: null, lastHitSrc: null, charge: null, chargeCd: 1 + Math.random(), shootTimer: 1.2 + Math.random(), windup: 0,
-      env: null, lift: 0, anim: Math.random() * 10, spawnedAt: this.g.time, reflectTick: 0, wallHits: 0, lastReason: '' };
+      env: null, lift: 0, anim: Math.random() * 10, spawnedAt: this.g.time, reflectTick: 0, wallHits: 0, lastReason: '', wave,
+      variant: Math.floor(Math.random() * (d.sprite ? d.sprite.length : 1)), armTimer: 0, armX: 0, armY: 0 };
     if (type === 'golem') { e.core = 0; e.coreTimer = d.coreCycle; e.stompTimer = d.stomp.interval; e.summonTimer = d.summon.interval; e.bornAt = this.g.time; e.stomp = null; }
     this.list.push(e); return e;
   }
   count() { return this.list.length; }
+  alive() { let n = 0; for (const e of this.list) if (e.hp > 0) n++; return n; }
+  // spore shroom death split (§6.1.2): 2~3 sporelings 12~20 px around the corpse, capped by free enemy slots
+  queueSplit(e) {
+    const g = this.g, d = e.def, cap = g.cfg.tuning.enemyCap; if (d.canSplit === false || !d.splitInto) return;
+    const want = g.rng.int(g.cfg.tuning.shroomSplitMin ?? d.splitMin, g.cfg.tuning.shroomSplitMax ?? d.splitMax);
+    const free = cap - this.alive() - this.pending.length; const n = Math.max(0, Math.min(want, free));
+    if (n === 0) { g.stats.splitCapped++; return; }
+    if (n < want) g.stats.splitCapped++;
+    const a0 = g.rng() * Math.PI * 2; const [r0, r1] = d.splitRadius || [12, 20];
+    for (let k = 0; k < n; k++) { const a = a0 + (k * Math.PI * 2) / n, r = r0 + g.rng() * (r1 - r0); this.pending.push({ type: d.splitInto, x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * 0.8, wave: e.wave || 1, from: e.id }); }
+    g.stats.shroomSplits++; g.stats.sporelingsSpawned += n; g.fx.split(e);
+  }
+  flushPending() {
+    if (!this.pending.length) return; const q = this.pending; this.pending = [];
+    for (const s of q) { const e = this.spawn(s.type, s.x, s.y, s.wave); e.splitFrom = s.from; e.stunUntil = this.g.time + 0.15; this.resolve(e); }
+  }
   update(dt) {
     const g = this.g, p = g.player, grid = g.grid, ff = g.flow; const now = g.time;
     ff.update(dt, p.x, p.y);
@@ -30,7 +49,7 @@ export class EnemySystem {
       if (e.burnUntil > now) { e.burnTick -= dt; if (e.burnTick <= 0) { e.burnTick += 0.5; g.combat.damage(e, g.cfg.elements[FIRE].burn.dps * 0.5, [FIRE], 'burn', { status: true }); } }
       if (e.hp <= 0) continue;
       // knockup (cataclysm): no move/attack; land damage
-      if (e.knockupUntil > now) { e.lift = Math.sin(clamp((e.knockupUntil - now) / e.knockupDur, 0, 1) * Math.PI) * 18; this.applyKnock(e, dt); continue; }
+      if (e.knockupUntil > now) { e.lift = Math.sin(clamp((e.knockupUntil - now) / e.knockupDur, 0, 1) * Math.PI) * 18; this.applyKnock(e, dt); if (e.ai === 'arming') this.armTick(e, dt); continue; }
       if (e.knockupLand) { const dmg = e.knockupLand; e.knockupLand = 0; e.lift = 0; g.combat.damage(e, dmg, [FIRE, WATER, EARTH], 'cataclysm'); if (e.hp <= 0) continue; }
       const env = e.env || {}; e.lift = env.wind ? 6 + Math.sin(e.anim * 6) * 3 : 0;
       if (e.knockUntil > now) { this.applyKnock(e, dt); }
@@ -44,8 +63,9 @@ export class EnemySystem {
       let mvx = 0, mvy = 0;
       if (!stunned) {
         if (e.type === 'golem') this.bossLogic(e, dt, dist);
-        if ((e.type === 'boar' || e.type === 'boarKing') && this.chargeLogic(e, dt, dx, dy, dist)) { this.integrate(e, dt, e.charge.vx, e.charge.vy, env, true); continue; }
-        if (e.type === 'hexer') { const r = this.hexerLogic(e, dt, dx, dy, dist); mvx = r.x * spd; mvy = r.y * spd; }
+        if ((e.type === 'boar' || e.type === 'boar_king') && this.chargeLogic(e, dt, dx, dy, dist)) { this.integrate(e, dt, e.charge.vx, e.charge.vy, env, true); continue; }
+        if (e.type === 'ember_bomber') { const r = this.bomberLogic(e, dt, dx, dy, dist, spd); mvx = r.x; mvy = r.y; if (e.hp <= 0) continue; }
+        else if (e.type === 'hexer') { const r = this.hexerLogic(e, dt, dx, dy, dist); mvx = r.x * spd; mvy = r.y * spd; }
         else if (e.ai === 'attack_wall') { this.attackWall(e, dt); }
         else {
           ff.steer(e.x, e.y, steerOut);
@@ -59,10 +79,11 @@ export class EnemySystem {
       if (env.pushX || env.pushY) { mvx += env.pushX * dr; mvy += env.pushY * dr; }
       if (env.pullX || env.pullY) { mvx += env.pullX * dr; mvy += env.pullY * dr; }
       if (stunned && !(env.pushX || env.pullX || env.pushY || env.pullY)) { mvx = 0; mvy = 0; }
+      if (e.ai === 'arming' && stunned) this.armTick(e, dt); // ARMING countdown never pauses (root/stun included)
       if (e.rootUntil > now) { mvx = 0; mvy = 0; }
       this.integrate(e, dt, mvx, mvy, env, false);
       // contact damage to player
-      if (!stunned && e.type !== 'hexer' && dist < e.r + p.r + 2 && e.contactTimer <= 0) { e.contactTimer = d.contactInterval; g.player.hurt(d.contactDmg * this.dmgMul(e), e.type); }
+      if (!stunned && e.type !== 'hexer' && d.contactDmg > 0 && dist < e.r + p.r + 2 && e.contactTimer <= 0) { e.contactTimer = d.contactInterval; g.player.hurt(d.contactDmg * this.dmgMul(e), e.type); }
     }
     // cleanup dead
     if (this.list.some((e) => e.hp <= 0)) this.list = this.list.filter((e) => e.hp > 0);
@@ -75,11 +96,12 @@ export class EnemySystem {
     if (charging) return hitWall;
     // blocked detection (§6.1.1): forward speed < 8 px/s while a wall is ahead within r+4
     const sp = Math.hypot(vx, vy);
-    if (sp > 1 && e.ai !== 'attack_wall' && e.type !== 'hexer') {
+    if (sp > 1 && e.ai !== 'attack_wall' && e.ai !== 'arming' && e.type !== 'hexer') {
       const ux = vx / sp, uy = vy / sp; const fwd = ((e.x - ox) * ux + (e.y - oy) * uy) / dt;
       const ahead = this.wallAhead(e, ux, uy);
       if (ahead >= 0 && fwd < Math.max(8, e.def.speed * 0.35)) e.blockedTimer += dt; else e.blockedTimer = Math.max(0, e.blockedTimer - dt);
-      if (e.blockedTimer >= this.g.cfg.tuning.wallBlockTimer) { const tgt = this.pickWallTarget(e, ux, uy); if (tgt >= 0) { e.ai = 'attack_wall'; e.wallTarget = tgt; e.wallTimer = Math.min(e.wallTimer, 0.25); e.blockedTimer = 0; this.g.stats.wallAttackStarts++; } }
+      if (e.blockedTimer >= this.g.cfg.tuning.wallBlockTimer && e.type === 'ember_bomber') { const tgt = this.pickWallTarget(e, ux, uy); if (tgt >= 0) { e.wallTarget = tgt; e.blockedTimer = 0; } }
+      else if (e.blockedTimer >= this.g.cfg.tuning.wallBlockTimer) { const tgt = this.pickWallTarget(e, ux, uy); if (tgt >= 0) { e.ai = 'attack_wall'; e.wallTarget = tgt; e.wallTimer = Math.min(e.wallTimer, 0.25); e.blockedTimer = 0; this.g.stats.wallAttackStarts++; } }
     }
     return hitWall;
   }
@@ -102,7 +124,8 @@ export class EnemySystem {
       }
       if (!moved) break;
     }
-    const t = this.g.cfg.tuning; e.x = clamp(e.x, 8, t.arenaW - 8); e.y = clamp(e.y, 36, t.arenaH - 8);
+    if (this.g.pillars.pushOut(e, e.r)) e.pillarBump = (e.pillarBump || 0) + 1; // pillar bases block enemies (§4.5.2)
+    const A = this.g.cfg.arena.playable; e.x = clamp(e.x, A.x0 + e.r, A.x1 - e.r); e.y = clamp(e.y, A.y0 + e.r * 0.5, A.y1 - 2);
     return hit;
   }
   wallAhead(e, ux, uy) {
@@ -206,6 +229,33 @@ export class EnemySystem {
   }
   los(x0, y0, x1, y1) { return this.losBlocker(x0, y0, x1, y1) < 0; }
   losBlocker(x0, y0, x1, y1) { const grid = this.g.grid; const L = Math.hypot(x1 - x0, y1 - y0); const n = Math.ceil(L / 4); for (let k = 1; k < n; k++) { const x = x0 + ((x1 - x0) * k) / n, y = y0 + ((y1 - y0) * k) / n; const [cx, cy] = grid.cellOf(x, y); if (grid.isSolidC(cx, cy)) return grid.inb(cx, cy) ? cy * grid.W + cx : -2; } return -1; }
+  // ---- ember bomber (§6.1.2) ----
+  bomberLogic(e, dt, dx, dy, dist, spd) {
+    const g = this.g, d = e.def, grid = g.grid, p = g.player;
+    if (e.ai === 'arming') { this.armTick(e, dt); if (e.hp <= 0) return { x: 0, y: 0 }; const L = Math.hypot(e.armX - e.x, e.armY - e.y) || 1; const k = L > 2 ? spd * d.armDrift : 0; return { x: ((e.armX - e.x) / L) * k, y: ((e.armY - e.y) / L) * k }; }
+    if (e.wallTarget >= 0 && !grid.solidKind[e.wallTarget]) e.wallTarget = -1;
+    let tx = p.x, ty = p.y, tr = p.r, wall = false;
+    g.flow.steer(e.x, e.y, steerOut);
+    if (e.wallTarget < 0 && steerOut.bash) { const ahead = this.wallAhead(e, dx / dist, dy / dist); if (ahead >= 0) e.wallTarget = ahead; }
+    if (e.wallTarget >= 0) { tx = (e.wallTarget % grid.W) * grid.CELL + 4; ty = ((e.wallTarget / grid.W) | 0) * grid.CELL + 4; tr = 4; wall = true; }
+    const td = Math.hypot(tx - e.x, ty - e.y);
+    if (td - tr <= (d.armRange)) { this.startArming(e, tx, ty, wall); return { x: 0, y: 0 }; }
+    let ux, uy; if (wall || steerOut.direct) { ux = (tx - e.x) / (td || 1); uy = (ty - e.y) / (td || 1); } else { ux = steerOut.x; uy = steerOut.y; }
+    return { x: ux * spd, y: uy * spd };
+  }
+  startArming(e, x, y, wall) { const g = this.g; e.ai = 'arming'; e.armTimer = g.cfg.tuning.bomberArmSec ?? e.def.armSec; e.armX = x; e.armY = y; e.armWall = wall; e.armStart = g.time; g.stats.bomberArms++; if (wall) g.stats.bomberWallTargets++; g.sfx?.play('charge'); }
+  armTick(e, dt) { if (e.armTick === this.g.frame) return; e.armTick = this.g.frame; e.armTimer -= dt; if (e.armTimer <= 0 && e.hp > 0) this.bomberExplode(e, true); }
+  bomberExplode(e, full) {
+    const g = this.g, d = e.def, grid = g.grid, p = g.player; if (e.exploded) return; e.exploded = true;
+    const R = full ? d.explodeRadius : d.fizzleRadius, dmg = full ? d.explodeDamage : d.fizzleDamage, wallR = full ? d.explodeWallRadius : d.fizzleRadius, wallDmg = full ? (g.cfg.tuning.bomberExplodeWallDamage ?? d.explodeWallDamage) : d.fizzleWallDamage;
+    if (Math.hypot(p.x - e.x, p.y - e.y) <= R + p.r) p.hurt(dmg, full ? 'emberBlast' : 'emberSpark');
+    for (const o of this.list) if (o !== e && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) <= R + o.r) g.combat.damage(o, dmg, [FIRE], full ? 'emberBlast' : 'emberSpark');
+    let cells = 0; for (const i of grid.circleCells(e.x, e.y, wallR)) if (grid.solidKind[i]) { cells++; grid.damageSolid(i, wallDmg, g.time); const r = grid.events[grid.events.length - 1]; if (r && r.i === i && r.type === 'break') r.by = 'ember'; }
+    if (full) { g.stats.bomberBlasts++; g.stats.bomberWallCellsHit += cells; } else g.stats.bomberFizzles++;
+    g.bomberLog.push({ t: +g.time.toFixed(2), full, x: Math.round(e.x), y: Math.round(e.y), wallCells: cells, armed: +(g.time - (e.armStart ?? g.time)).toFixed(2) }); if (g.bomberLog.length > 40) g.bomberLog.shift();
+    g.fx.emberBlast(e.x, e.y, R, full);
+    if (full && e.hp > 0) { e.hp = 0; g.combat.kill(e, 'selfDestruct'); }
+  }
   // ---- boss: core rotation, stomp, summon, enrage ----
   bossLogic(e, dt, dist) {
     const g = this.g, d = e.def; const enr = g.time - e.bornAt > d.enrageSec; const im = enr ? d.enrageIntervalMul : 1;

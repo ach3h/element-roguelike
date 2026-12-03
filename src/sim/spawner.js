@@ -23,18 +23,20 @@ export class Spawner {
     const vp = this.g.vp, t = this.g.cfg.tuning, m = t.spawnMargin, I = t.arenaInset, AW = t.arenaW, AH = t.arenaH;
     const L = vp.viewL, R = vp.viewR, T = vp.viewT, B = vp.viewB, j = 24;
     const out = [];
-    const add = (side, x0, x1, y0, y1) => { x0 = Math.max(x0, I); x1 = Math.min(x1, AW - I); y0 = Math.max(y0, 40); y1 = Math.min(y1, AH - I); if (x1 >= x0 && y1 >= y0) out.push({ side, x0, x1, y0, y1 }); };
-    if (L - m >= I) add('left', L - m - j, L - m, T - j, B + j);
-    if (R + m <= AW - I) add('right', R + m, R + m + j, T - j, B + j);
-    if (T - m >= 40) add('top', L - j, R + j, T - m - j, T - m);
-    if (B + m <= AH - I) add('bottom', L - j, R + j, B + m, B + m + j);
+    // §6.3.1 bands clamped to the walkable sanctum floor (arena inset + thick walls)
+    const P = this.g.cfg.arena.playable; const X0 = Math.max(I, P.x0 + 6), X1 = Math.min(AW - I, P.x1 - 6), Y0 = Math.max(I, P.y0 + 6), Y1 = Math.min(AH - I, P.y1 - 4);
+    const add = (side, x0, x1, y0, y1) => { x0 = Math.max(x0, X0); x1 = Math.min(x1, X1); y0 = Math.max(y0, Y0); y1 = Math.min(y1, Y1); if (x1 >= x0 && y1 >= y0) out.push({ side, x0, x1, y0, y1 }); };
+    if (L - m >= X0) add('left', L - m - j, L - m, T - j, B + j);
+    if (R + m <= X1) add('right', R + m, R + m + j, T - j, B + j);
+    if (T - m >= Y0) add('top', L - j, R + j, T - m - j, T - m);
+    if (B + m <= Y1) add('bottom', L - j, R + j, B + m, B + m + j);
     return out;
   }
   pick(near) {
     const bands = this.bands(); if (!bands.length) return null; const rng = this.g.rng;
     for (let tries = 0; tries < 12; tries++) {
       const b = bands[Math.floor(rng() * bands.length)]; const x = b.x0 + rng() * (b.x1 - b.x0), y = b.y0 + rng() * (b.y1 - b.y0);
-      if (this.inView(x, y)) continue; if (this.g.grid.isSolidAt(x, y)) continue; return { x, y, side: b.side };
+      if (this.inView(x, y)) continue; if (this.g.grid.isSolidAt(x, y) || this.g.pillars.blocksPoint(x, y, 12)) continue; return { x, y, side: b.side };
     }
     const b = bands[0]; return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, side: b.side };
   }

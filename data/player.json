@@ -1,5 +1,7 @@
 {
-  "moveSpeed": 110, "radius": 5, "invulnSec": 0.5,
+  "hero": "H2 符文面具术士",
+  "sprite": { "idle": ["hero_fire_idle.png", "hero_water_idle.png", "hero_earth_idle.png"], "cast": ["hero_fire_cast", "hero_water_cast.png", "hero_earth_cast"], "size": [36, 40] },
+  "moveSpeed": 110, "radius": 10, "invulnSec": 0.5,
   "baseHp": 100, "hpPerLevel": 10, "baseMp": 60, "mpPerLevel": 6,
   "levelHealHpFrac": 0.3, "levelHealMpFrac": 0.5, "maxLevel": 15,
   "xpNeed": { "a": 20, "b": 10, "c": 2 }

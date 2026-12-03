@@ -1,0 +1,179 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "mud_bog",
+ "width": 100,
+ "height": 48,
+ "palette": {
+  "k": "#0d0b14",
+  "x": "#1e1d14",
+  "y": "#33301d",
+  "z": "#52492a",
+  "A": "#7a7036",
+  "B": "#a8b85a",
+  "C": "#d9e88a",
+  "l": "#2b1a1e"
+ },
+ "symbols": {
+  "b3": [
+   ".B.",
+   "BCA",
+   ".A."
+  ],
+  "b4": [
+   ".BB.",
+   "BCzA",
+   "BzzA",
+   ".AA."
+  ],
+  "b5": [
+   ".BBB.",
+   "BCzzA",
+   "BzzzA",
+   "AzzzA",
+   ".AAA."
+  ],
+  "pop": [
+   ".C..C.",
+   "B....B",
+   "......",
+   "A....A",
+   ".A..A."
+  ],
+  "fleck": [
+   "B"
+  ]
+ },
+ "effects": {
+  "loop": {
+   "frames": 12,
+   "duration": 100,
+   "loop": true,
+   "seed": 7,
+   "looks": {
+    "bog": {
+     "colors": [
+      "x",
+      "y",
+      "z"
+     ],
+     "thresholds": [
+      0.15,
+      0.4,
+      0.9
+     ],
+     "light": [
+      -0.5,
+      -0.6
+     ],
+     "lit": {
+      "colors": [
+       "A",
+       "B"
+      ],
+      "thresholds": [
+       0.6,
+       0.92
+      ]
+     },
+     "shade": {
+      "colors": [
+       "x"
+      ],
+      "thresholds": [
+       0.5
+      ]
+     },
+     "outline": "k"
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "layers": [
+    {
+     "kind": "burst",
+     "look": "bog",
+     "at": [
+      50,
+      25
+     ],
+     "radius": 45,
+     "squash": [
+      1,
+      0.42
+     ],
+     "noise": 0.3,
+     "scale": 6,
+     "boil": 3,
+     "power": 1.6
+    }
+   ],
+   "emitters": [
+    {
+     "at": [
+      50,
+      25
+     ],
+     "area": [
+      70,
+      16
+     ],
+     "rate": 1.3,
+     "angle": [
+      265,
+      275
+     ],
+     "speed": [
+      0.05,
+      0.15
+     ],
+     "life": [
+      6,
+      9
+     ],
+     "shapes": [
+      [
+       "b3",
+       "b4",
+       "b5",
+       "b5",
+       "pop"
+      ],
+      [
+       "b3",
+       "b4",
+       "b4",
+       "pop"
+      ],
+      [
+       "b3",
+       "b3",
+       "pop"
+      ]
+     ]
+    },
+    {
+     "at": [
+      50,
+      26
+     ],
+     "area": [
+      60,
+      12
+     ],
+     "rate": 0.4,
+     "life": [
+      4,
+      6
+     ],
+     "speed": 0,
+     "shapes": [
+      "fleck"
+     ]
+    }
+   ]
+  }
+ }
+}

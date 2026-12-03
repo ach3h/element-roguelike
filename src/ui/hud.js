@@ -25,49 +25,73 @@ export class UI {
     else if (g.state === 'over' || g.state === 'victory') this.results();
   }
   // ---------------- in-game HUD ----------------
+  // v0.2.0 HUD after previews/v3_1_sanctum_gameplay_20x9.png: thin XP line, LV box + HP/MP bars (top-left),
+  // zone title + elite/Boss bar (top-centre), KILL/WAVE/TIME + pause (top-right), octagon element buttons with the
+  // real hud.png icons (right), dithered joystick (bottom-left). Everything is ER-64 ('@' keys).
+  octagon(el, sel, dim, r) {
+    const key = `oct|${el}|${sel}|${dim}|${r}`; this.cache = this.cache || new Map(); let c = this.cache.get(key); if (c) return c;
+    const S = r * 2 + 2; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    const cut = Math.round(r * 0.42); const inside = (px, py, R, k) => { const dx = Math.abs(px - r), dy = Math.abs(py - r); return dx <= R && dy <= R && dx + dy <= R * 2 - k; };
+    const E = [['@a', '@c', '@d'], ['@g', '@h', '@i'], ['@l', '@n', '@o']][el];
+    for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+      let k = null;
+      if (inside(px, py, r, cut)) k = '@k';
+      if (inside(px, py, r - 1, cut)) k = sel ? E[2] : '@4';
+      if (inside(px, py, r - 2, cut)) k = sel ? E[1] : '@3';
+      if (inside(px, py, r - 3, cut)) k = sel ? '@3' : '@2';
+      if (inside(px, py, r - 4, cut) && py < r - 1 && sel) k = (px + py) % 4 === 0 ? E[0] : '@3';
+      if (k) { x.fillStyle = this.C[k]; x.fillRect(px, py, 1, 1); }
+    }
+    const ic = this.g.atlas.get(`hud/icon_${EL[el]}`); x.drawImage(ic, Math.round(r + 1 - ic.width / 2), Math.round(r + 1 - ic.height / 2));
+    if (dim) { x.fillStyle = this.C['@1']; const d = x.getImageData(0, 0, S, S).data; for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) if (d[(py * S + px) * 4 + 3] && (px + py) % 2 === 0) x.fillRect(px, py, 1, 1); }
+    c.ox = r + 1; c.oy = r + 1; this.cache.set(key, c); return c;
+  }
+  bar(x, y, w, h, frac, bg, fg, hi) { this.rect(x - 1, y - 1, w + 2, h + 2, '@k'); this.rect(x, y, w, h, bg); const fw = Math.round(w * Math.max(0, Math.min(1, frac))); this.rect(x, y, fw, h, fg); if (hi) this.rect(x, y, fw, 1, hi); return fw; }
   hud() {
     const g = this.g, L = g.layout, W = L.W, H = L.H, s = L.safe, p = g.player, ctx = this.ctx; const now = performance.now();
-    const xl = Math.round(s.l), xr = Math.round(W - s.r), st = Math.round(s.t);
-    // XP bar
-    this.rect(xl, st, xr - xl, 6, 'outline'); this.rect(xl + 1, st + 1, xr - xl - 2, 4, 'g1');
-    const need = g.progress.xpNeed(p.level); const xpw = Math.round((xr - xl - 2) * Math.min(1, p.xp / need));
-    this.rect(xl + 1, st + 1, xpw, 4, 'fire3'); this.rect(xl + 1, st + 1, xpw, 1, 'cream'); for (let x = xl + 1; x < xr - 1; x += 48) this.rect(x, st + 1, 1, 4, 'outline');
-    const y0 = st + 10;
-    this.panel(xl, y0, 28, 26, 'g2', 'g3'); this.t('LV', xl + 8, y0 + 3, 'fire3'); this.t(p.level, xl + 14, y0 + 12, 'cream', '5', 'c');
-    const hx = xl + 32;
-    this.rect(hx, y0, 136, 13, 'outline'); this.rect(hx + 1, y0 + 1, 134, 11, 'fire0');
-    const hpw = Math.round(134 * p.hp / p.maxHp), gw = Math.round(134 * Math.max(p.hp, p.hpGhost) / p.maxHp);
-    if (gw > hpw) this.rect(hx + 1 + hpw, y0 + 1, gw - hpw, 11, 'cream');
-    this.rect(hx + 1, y0 + 1, hpw, 11, 'fire1'); this.rect(hx + 1, y0 + 1, hpw, 2, 'fire2');
-    this.t('HP', hx + 4, y0 + 3, 'cream', '5'); this.t(`${Math.ceil(p.hp)}/${p.maxHp}`, hx + 133, y0 + 3, 'cream', '5', 'r');
-    const my = y0 + 15, mw = 116; this.rect(hx, my, mw, 11, 'outline'); this.rect(hx + 1, my + 1, mw - 2, 9, 'water0');
-    const red = now < g.fx.mpFlash; const fill = Math.round((mw - 2) * p.mp / p.maxMp);
-    this.rect(hx + 1, my + 1, fill, 9, red ? 'fire1' : 'water1'); this.rect(hx + 1, my + 1, fill, 1, red ? 'fire2' : 'water2');
-    const sk = g.strokes.stroke; // current stroke spend: cream diagonal stripes right after the fill
-    if (sk && sk.state === 'drawing') { const sw = Math.min(mw - 2 - fill, Math.round((mw - 2) * sk.mpSpent / p.maxMp)); this.f('cream'); for (let x = hx + 1 + fill; x < hx + 1 + fill + sw; x++) for (let y = my + 1; y < my + 10; y++) if ((x + y) % 4 === 0) ctx.fillRect(x, y, 1, 1); }
+    const xl = Math.round(s.l) + 4, xr = Math.round(W - s.r) - 4, st = Math.round(s.t);
+    // XP line across the very top
+    const need = g.progress.xpNeed(p.level); this.rect(0, st, W, 3, '@k'); const xpw = Math.round((W - 2) * Math.min(1, p.xp / need)); this.rect(1, st, xpw, 2, '@d'); this.rect(1, st, xpw, 1, '@e');
+    const y0 = st + 6;
+    // LV box
+    this.rect(xl, y0, 20, 22, '@k'); this.rect(xl + 1, y0 + 1, 18, 20, '@2'); this.rect(xl + 1, y0 + 1, 18, 1, '@4');
+    this.t('LV', xl + 4, y0 + 3, '@6'); this.t(p.level, xl + 10, y0 + 11, '@W', '5', 'c');
+    // HP / MP bars
+    const hx = xl + 24, hw = 120;
+    const gw = Math.round(hw * Math.max(p.hp, p.hpGhost) / p.maxHp); this.bar(hx, y0 + 1, hw, 7, p.hp / p.maxHp, '@a', '@c', '@d'); const hpw = Math.round(hw * p.hp / p.maxHp); if (gw > hpw) this.rect(hx + hpw, y0 + 1, gw - hpw, 7, '@w');
+    this.t('HP', hx + 2, y0 + 2, '@W'); this.t(`${Math.ceil(p.hp)}/${p.maxHp}`, hx + hw + 34, y0 + 2, '@w', '3', 'r');
+    const my = y0 + 12, mw = 120; const red = now < g.fx.mpFlash; const fill = this.bar(hx, my, mw, 7, p.mp / p.maxMp, '@f', red ? '@c' : '@h', red ? '@d' : '@i');
+    const sk = g.strokes.stroke; // current stroke spend: diagonal stripes right after the fill
+    if (sk && sk.state === 'drawing') { const sw = Math.min(mw - fill, Math.round(mw * sk.mpSpent / p.maxMp)); this.f('@j'); for (let x = hx + fill; x < hx + fill + sw; x++) for (let y = my; y < my + 7; y++) if ((x + y) % 4 === 0) ctx.fillRect(x, y, 1, 1); }
     { // remaining-node ticks: one tick per 10 affordable nodes
       let mp = p.mp, n = sk && sk.state === 'drawing' ? sk.samples : 0; if (!(sk && sk.state === 'drawing')) mp -= g.strokes.startCost(); let cum = p.maxMp - mp;
-      for (let k = 1; k <= 120; k++) { const c = g.strokes.sampleCost(n + k); if (mp < c) break; mp -= c; cum += c; if (k % 10 === 0) { const x = hx + 1 + Math.round((mw - 2) * (1 - cum / p.maxMp)); if (x > hx + 1) this.rect(x, my + 8, 1, 2, 'outline'); } }
+      for (let k = 1; k <= 120; k++) { const c = g.strokes.sampleCost(n + k); if (mp < c) break; mp -= c; cum += c; if (k % 10 === 0) { const x = hx + Math.round(mw * (1 - cum / p.maxMp)); if (x > hx) this.rect(x, my + 5, 1, 2, '@k'); } }
     }
-    this.t('MP', hx + 4, my + 2, 'cream', '5'); this.t(`${Math.floor(p.mp)}/${p.maxMp}`, hx + mw - 3, my + 2, 'cream', '5', 'r');
-    // right: pause, time, wave, kill
-    const rx = xr; this.panel(rx - 22, y0, 22, 22, 'g2', 'g3'); this.rect(rx - 15, y0 + 6, 3, 10, 'cream'); this.rect(rx - 10, y0 + 6, 3, 10, 'cream');
-    const rt = g.spawner.runTime; const mm = Math.floor(rt / 60), ss = String(Math.floor(rt % 60)).padStart(2, '0');
-    this.t('TIME', rx - 62, y0 + 1, 'stone'); this.t(`${mm}:${ss}`, rx - 62, y0 + 9, 'cream', '5');
-    const nw = g.cfg.waves.waves.length; this.t('WAVE', rx - 100, y0 + 1, 'stone'); this.t(g.spawner.wave > nw ? 'BOSS' : `${Math.max(1, g.spawner.wave)}/${nw}`, rx - 100, y0 + 9, 'cream', '5');
-    ctx.drawImage(g.sprites.get('skull').frames[0], rx - 141, y0); this.t('KILL', rx - 132, y0 + 2, 'stone'); this.t(g.stats.kills, rx - 140, y0 + 9, 'cream', '5');
-    // boss bar
-    const boss = g.enemies.list.find((e) => e.type === 'golem');
-    if (boss) { const bw = Math.min(260, W * 0.36), bx = Math.round(W / 2 - bw / 2), by = y0 + 30; this.cjk('元素巨像', W / 2, by - 13, 'cream', 11, 'c', true); this.rect(bx, by, bw, 7, 'outline'); this.rect(bx + 1, by + 1, bw - 2, 5, 'fire0'); this.rect(bx + 1, by + 1, Math.round((bw - 2) * boss.hp / boss.maxHp), 5, ['fire2', 'water1', 'earth2'][boss.core]); this.rect(bx + 1, by + 1, Math.round((bw - 2) * boss.hp / boss.maxHp), 1, 'cream'); }
+    this.t('MP', hx + 2, my + 1, '@W'); this.t(`${Math.floor(p.mp)}/${p.maxMp}`, hx + mw + 34, my + 1, '@j', '3', 'r');
+    // right: pause, TIME, WAVE, KILL (small grey labels, big values)
+    const rx = xr; this.rect(rx - 18, y0, 18, 18, '@k'); this.rect(rx - 17, y0 + 1, 16, 16, '@3'); this.rect(rx - 17, y0 + 1, 16, 1, '@5'); this.rect(rx - 12, y0 + 5, 2, 8, '@w'); this.rect(rx - 8, y0 + 5, 2, 8, '@w');
+    const rt = g.spawner.runTime; const mm = Math.floor(rt / 60), ss = String(Math.floor(rt % 60)).padStart(2, '0'); const nw = g.cfg.waves.waves.length;
+    const cols = [['TIME', `${mm}:${ss}`], ['WAVE', g.spawner.wave > nw ? 'BOSS' : `${Math.max(1, g.spawner.wave)}/${nw}`], ['KILL', String(g.stats.kills)]];
+    let cx = rx - 26; for (const [lab, val] of cols) { const vw = val.length * 6 - 1; const w = Math.max(vw, 15); this.t(lab, cx, y0 + 1, '@5', '3', 'r'); this.t(val, cx, y0 + 9, '@w', '5', 'r'); cx -= w + 12; }
+    // top-centre: zone name + elite / Boss bar
+    const boss = g.enemies.list.find((e) => e.def.boss && e.hp > 0) || g.enemies.list.find((e) => e.def.elite && e.hp > 0);
+    const bw = Math.min(250, Math.round(W * 0.34)), bx = Math.round(W / 2 - bw / 2);
+    if (boss) {
+      const nm = boss.def.boss ? 'BOSS: ELEMENTAL GOLEM' : 'ELITE: RUNE BOAR KING'; this.t(`SHADOW SANCTUM  ${nm}`, bx, y0, '@6');
+      const col = boss.def.boss ? ['@c', '@h', '@o'][boss.core] : '@G'; this.bar(bx, y0 + 8, bw, 4, boss.hp / boss.maxHp, '@D', col, boss.def.boss ? '@w' : '@pk');
+      if (boss.def.boss) { const ic = g.atlas.get(`hud/icon_${EL[boss.core]}`); ctx.drawImage(ic, bx + bw + 4, y0 + 2); }
+      this.bossBar = { type: boss.type, name: nm, hp: Math.round(boss.hp), maxHp: Math.round(boss.maxHp), x: bx, y: y0 + 8, w: bw, core: boss.def.boss ? boss.core : null };
+    } else { this.bossBar = null; this.t('SHADOW SANCTUM', W / 2, y0, '@5', '3', 'c'); }
     // joystick (touch UI): dithered base + knob
-    if (this.touchUI || g.input.joy) { const j = g.input.joy; const c = g.sprites.joystickCanvas(L.joyR); const cx = j ? j.cx : L.joyRest.x, cy = j ? j.cy : L.joyRest.y; ctx.drawImage(c, Math.round(cx - c.ox), Math.round(cy - c.oy)); let kx = 0, ky = 0; if (j) { kx = j.x - j.cx; ky = j.y - j.cy; const m = Math.hypot(kx, ky); if (m > L.joyR) { kx *= L.joyR / m; ky *= L.joyR / m; } } const k = g.sprites.knobCanvas(13); ctx.drawImage(k, Math.round(cx + kx - k.ox), Math.round(cy + ky - k.oy)); }
-    // element column
+    if (this.touchUI || g.input.joy) { const j = g.input.joy; const c = g.sprites.joystickCanvas(L.joyR); const jx = j ? j.cx : L.joyRest.x, jy = j ? j.cy : L.joyRest.y; ctx.drawImage(c, Math.round(jx - c.ox), Math.round(jy - c.oy)); let kx = 0, ky = 0; if (j) { kx = j.x - j.cx; ky = j.y - j.cy; const m = Math.hypot(kx, ky); if (m > L.joyR) { kx *= L.joyR / m; ky *= L.joyR / m; } } const k = g.sprites.knobCanvas(13); ctx.drawImage(k, Math.round(jx + kx - k.ox), Math.round(jy + ky - k.oy)); }
+    // element column: octagon buttons, selected one larger with element border
     const drawing = g.strokes.drawing;
-    for (const b of L.buttons) { const sel = p.element === b.el; const dim = drawing && !sel; const shake = now < g.fx.btnShake[b.el] ? (Math.floor(now / 30) % 2 ? 1 : -1) : 0; const c = g.sprites.buttonCanvas(EL[b.el], sel, dim, L.btnR); ctx.drawImage(c, Math.round(b.cx - c.ox + shake), Math.round(b.cy - c.oy)); this.t(String(b.el + 1), b.cx + L.btnR - 6, b.cy + L.btnR - 7, 'stone'); }
+    for (const b of L.buttons) { const sel = p.element === b.el; const dim = drawing && !sel; const shake = now < g.fx.btnShake[b.el] ? (Math.floor(now / 30) % 2 ? 1 : -1) : 0; const c = this.octagon(b.el, sel, dim, sel ? L.btnR : L.btnR - 3); ctx.drawImage(c, Math.round(b.cx - c.ox + shake), Math.round(b.cy - c.oy)); this.t(String(b.el + 1), b.cx + L.btnR - 4, b.cy + L.btnR - 5, sel ? '@w' : '@5'); }
+    // pillar cooldown pips under the element column (subtle)
     // banner + toasts
-    const bn = g.fx.banner; if (bn) { const a = (now - bn.t0) / 1000; if (a < 2.2 && (a > 0.3 || Math.floor(a * 20) % 2)) { this.cjk(bn.text, W / 2, 112, bn.col, 22, 'c', true); if (bn.sub) this.cjk(bn.sub, W / 2, 140, 'wind2', 11, 'c'); } else if (a >= 2.2) g.fx.banner = null; }
+    const bn = g.fx.banner; if (bn) { const a = (now - bn.t0) / 1000; if (a < 2.2 && (a > 0.3 || Math.floor(a * 20) % 2)) { this.cjk(bn.text, W / 2, 100, bn.col, 22, 'c', true); if (bn.sub) this.cjk(bn.sub, W / 2, 128, 'wind2', 11, 'c'); } else if (a >= 2.2) g.fx.banner = null; }
     let ty = L.topHudBottom + 16; g.fx.toasts = g.fx.toasts.filter((t) => now - t.t0 < 1400);
-    for (const t of g.fx.toasts) { const a = (now - t.t0) / 1400; const size = t.big ? 18 : 13; this.cjk(t.text, W / 2, ty - (a > 0.8 ? Math.round((a - 0.8) * 30) : 0), t.col, size, 'c', true); ty += size + 6; }
+    for (const t of g.fx.toasts) { const a = (now - t.t0) / 1400; const size = t.big ? 16 : 12; this.cjk(t.text, W / 2, ty - (a > 0.8 ? Math.round((a - 0.8) * 30) : 0), t.col, size, 'c', true); ty += size + 6; }
     if (g.debug) this.debugText();
   }
   debugText() {
@@ -81,12 +105,12 @@ export class UI {
     this.cjk('元素肉鸽', cx, 70, 'fire3', 30, 'c', true);
     this.t('ELEMENT ROGUELIKE', cx, 110, 'wind2', '5', 'c');
     const icons = ['icon_fire', 'icon_water', 'icon_earth']; const names = ['火', '水', '土'];
-    for (let i = 0; i < 3; i++) { const x = cx - 70 + i * 70; const c = g.sprites.get(icons[i]).frames[0]; this.ctx.drawImage(c, Math.round(x - c.width / 2), 126); this.cjk(names[i], x, 144, ['fire2', 'water1', 'earth2'][i], 12, 'c', true); }
+    for (let i = 0; i < 3; i++) { const x = cx - 70 + i * 70; const c = g.atlas.get(`hud/${icons[i]}`); this.ctx.drawImage(c, Math.round(x - c.width / 2), 126); this.cjk(names[i], x, 144, ['fire2', 'water1', 'earth2'][i], 12, 'c', true); }
     this.cjk('画线释放魔法 · 元素叠加触发反应', cx, 166, 'cream', 12, 'c');
-    this.cjk('火+水=风旋  火+土=熔岩墙  水+土=泥沼  三元=混沌天灾', cx, 184, 'stone', 11, 'c');
-    this.button('开始游戏', cx - 60, 206, 120, 26, 'start', true);
+    this.cjk('火+水=风旋  火+土=熔岩墙  水+土=泥沼  三元=混沌天灾', cx, 180, 'stone', 11, 'c'); this.cjk('异色线触碰共鸣柱：放大反应', cx, 194, 'wind2', 10, 'c');
+    this.button('开始游戏', cx - 60, 210, 120, 26, 'start', true);
     const touch = this.touchUI; this.cjk(touch ? '左手摇杆移动 · 右手切换元素 · 中间画线' : 'WASD 移动 · 1/2/3 切换元素 · 鼠标拖拽画线', cx, 244, 'water2', 11, 'c');
-    this.cjk(touch ? '按住元素键拖出可直接起笔' : 'Esc 暂停 · F1 调试 · F3 升级 · F7 切换宽度', cx, 262, 'stone', 10, 'c');
+    this.cjk(touch ? '按住元素键拖出可直接起笔' : 'Esc 暂停 · F1 调试 · F3 升级 · F8 重置共鸣柱', cx, 262, 'stone', 10, 'c');
   }
   // ---------------- level up (pause, 3 pick 1) ----------------
   levelUp() {
@@ -116,11 +140,12 @@ export class UI {
   }
   pauseMenu() { const g = this.g, W = g.vp.logicalW; this.dim(); this.panel(W / 2 - 100, 100, 200, 150, 'g1', 'g3'); this.cjk('暂停', W / 2, 114, 'cream', 20, 'c', true); this.button('继续', W / 2 - 60, 150, 120, 26, 'resume', true); this.button('重新开始', W / 2 - 60, 190, 120, 26, 'restart'); }
   results() {
-    const g = this.g, W = g.vp.logicalW, s = g.stats, win = g.state === 'victory'; this.dim(); this.panel(W / 2 - 150, 54, 300, 252, 'g1', win ? 'fire3' : 'g3');
-    this.cjk(win ? '胜利！元素巨像已击败' : '法师倒下了', W / 2, 66, win ? 'fire3' : 'fire1', 18, 'c', true);
-    const rt = g.spawner.runTime; const rows = [['存活时间', `${Math.floor(rt / 60)}:${String(Math.floor(rt % 60)).padStart(2, '0')}`], ['等级', `LV ${g.player.level}`], ['击杀', s.kills], ['风旋 / 熔岩墙 / 泥沼', `${s.reactions.wind} / ${s.reactions.lava} / ${s.reactions.mud}`], ['混沌天灾 α / β', `${s.cata.alpha} / ${s.cata.beta}`], ['破墙次数', s.wallsBroken], ['断笔次数', g.strokes.fizzles]];
-    rows.forEach(([k, v], i) => { this.cjk(k, W / 2 - 128, 100 + i * 20, 'stone', 11); this.cjk(String(v), W / 2 + 128, 100 + i * 20, 'cream', 11, 'r'); });
-    this.button('再来一局', W / 2 - 60, 254, 120, 26, 'restart', true);
+    const g = this.g, W = g.vp.logicalW, s = g.stats, win = g.state === 'victory'; this.dim(); this.panel(W / 2 - 150, 50, 300, 268, 'g1', win ? 'fire3' : 'g3');
+    this.cjk(win ? '胜利！元素巨像已击败' : '术士倒下了', W / 2, 62, win ? 'fire3' : 'fire1', 18, 'c', true);
+    const rt = g.spawner.runTime; const ps = g.pillars.stats;
+    const rows = [['存活时间', `${Math.floor(rt / 60)}:${String(Math.floor(rt % 60)).padStart(2, '0')}`], ['等级', `LV ${g.player.level}`], ['击杀', s.kills], ['风旋 / 熔岩墙 / 泥沼', `${s.reactions.wind} / ${s.reactions.lava} / ${s.reactions.mud}`], ['混沌天灾 α / β / 共鸣', `${s.cata.alpha} / ${s.cata.beta} / ${s.cata.pillar}`], ['共鸣柱 二元 / 三元', `${ps.binary} / ${ps.triple}`], ['火灵自爆 / 毒菇分裂', `${s.bomberBlasts} / ${s.shroomSplits}`], ['破墙次数', s.wallsBroken], ['断笔次数', g.strokes.fizzles]];
+    rows.forEach(([k, v], i) => { this.cjk(k, W / 2 - 128, 92 + i * 18, 'stone', 11); this.cjk(String(v), W / 2 + 128, 92 + i * 18, 'cream', 11, 'r'); });
+    this.button('再来一局', W / 2 - 60, 260, 120, 26, 'restart', true);
   }
   // ---------------- input from Input (UI role) ----------------
   tap(sx, sy, x, y) { for (const h of this.hits) if (inRect(h, sx, sy) && inRect(h, x, y)) { this.act(h.action); return true; } return false; }

@@ -1,0 +1,551 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "fire_wall",
+ "width": 100,
+ "height": 44,
+ "palette": {
+  "k": "#0d0b14",
+  "a": "#4a1424",
+  "b": "#a3242c",
+  "c": "#e8441c",
+  "d": "#ff8a2b",
+  "e": "#ffd23d",
+  "w": "#fff1c9",
+  "l": "#2b1a1e"
+ },
+ "symbols": {
+  "bar": [
+   ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  ],
+  "ember": [
+   "e"
+  ],
+  "ember2": [
+   "d"
+  ],
+  "ember3": [
+   "c"
+  ],
+  "ember-big": [
+   "ew",
+   "de"
+  ]
+ },
+ "effects": {
+  "loop": {
+   "frames": 8,
+   "duration": 80,
+   "loop": true,
+   "seed": 3,
+   "looks": {
+    "scorch": {
+     "colors": [
+      "l",
+      "a"
+     ],
+     "thresholds": [
+      0.25,
+      0.7
+     ]
+    },
+    "fire": {
+     "colors": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "w"
+     ],
+     "thresholds": [
+      0.12,
+      0.26,
+      0.42,
+      0.6,
+      0.78,
+      0.93
+     ]
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "layers": [
+    {
+     "kind": "burst",
+     "look": "scorch",
+     "at": [
+      50,
+      35
+     ],
+     "radius": 46,
+     "squash": [
+      1,
+      0.16
+     ],
+     "noise": 0.5,
+     "scale": 5,
+     "boil": 0,
+     "power": 1.2
+    },
+    {
+     "kind": "aura",
+     "look": "fire",
+     "symbol": "bar",
+     "at": [
+      10,
+      31
+     ],
+     "width": 3,
+     "rise": 4,
+     "noise": 0.8,
+     "scale": 3,
+     "boil": 16,
+     "power": 0.92,
+     "floor": 40
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      12,
+      33
+     ],
+     "through": [
+      [
+       13,
+       22
+      ],
+      [
+       14,
+       11
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 20
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      21,
+      33
+     ],
+     "through": [
+      [
+       20,
+       19
+      ],
+      [
+       19,
+       4
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 21
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      30,
+      33
+     ],
+     "through": [
+      [
+       31,
+       20
+      ],
+      [
+       32,
+       6
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 22
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      39,
+      33
+     ],
+     "through": [
+      [
+       38,
+       21
+      ],
+      [
+       37,
+       8
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 23
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      48,
+      33
+     ],
+     "through": [
+      [
+       49,
+       22
+      ],
+      [
+       50,
+       10
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 24
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      57,
+      33
+     ],
+     "through": [
+      [
+       56,
+       18
+      ],
+      [
+       55,
+       3
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 25
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      66,
+      33
+     ],
+     "through": [
+      [
+       67,
+       19
+      ],
+      [
+       68,
+       5
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 26
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      75,
+      33
+     ],
+     "through": [
+      [
+       74,
+       20
+      ],
+      [
+       73,
+       7
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 27
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      84,
+      33
+     ],
+     "through": [
+      [
+       85,
+       21
+      ],
+      [
+       86,
+       9
+      ]
+     ],
+     "width": [
+      7,
+      8,
+      7
+     ],
+     "taper": [
+      1,
+      0.7,
+      0.4,
+      0.05
+     ],
+     "head": [
+      0.75,
+      1,
+      0.8,
+      0.9,
+      0.75
+     ],
+     "tail": 0,
+     "sway": 1,
+     "wavelength": 12,
+     "waves": 1,
+     "noise": 0.5,
+     "scale": 3,
+     "power": 1.05,
+     "seed": 28
+    }
+   ],
+   "emitters": [
+    {
+     "at": [
+      50,
+      28
+     ],
+     "area": [
+      80,
+      8
+     ],
+     "rate": 1.4,
+     "angle": [
+      255,
+      285
+     ],
+     "speed": [
+      0.6,
+      1.3
+     ],
+     "drag": 0.03,
+     "life": [
+      5,
+      8
+     ],
+     "sway": {
+      "amplitude": [
+       1,
+       0
+      ],
+      "period": 6
+     },
+     "shapes": [
+      "ember-big",
+      "ember",
+      "ember2",
+      "ember3"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -5,12 +5,14 @@ export class FlowField {
     this.g = grid; this.t = t; this.S = t.flowCell / grid.CELL; this.W = Math.ceil(grid.W / this.S); this.H = Math.ceil(grid.H / this.S);
     const N = this.N = this.W * this.H; this.blocked = new Uint8Array(N); this.staticB = new Uint8Array(N);
     this.dist = new Int32Array(N); this.open = new Int32Array(N); this.q = new Int32Array(N); this.acc = 0; this.ver = -1; this.target = -1;
+    this.extra = new Uint8Array(N); // resonance pillar bases (pathing only; never written into SpellGrid so drawing is unaffected)
   }
+  setExtraBlocks(circles) { this.extra.fill(0); const F = this.t.flowCell; for (const c of circles) for (let cy = 0; cy < this.H; cy++) for (let cx = 0; cx < this.W; cx++) { const x = (cx + 0.5) * F, y = (cy + 0.5) * F; if (Math.hypot(x - c.x, y - c.y) < c.r + 4) this.extra[cy * this.W + cx] = 1; } this.ver = -1; }
   rebuildBlocked() {
     const g = this.g, S = this.S;
     for (let cy = 0; cy < this.H; cy++) for (let cx = 0; cx < this.W; cx++) {
       let b = 0, sb = 0; for (let y = cy * S; y < cy * S + S; y++) for (let x = cx * S; x < cx * S + S; x++) { if (!g.inb(x, y)) { sb = 1; continue; } const i = y * g.W + x; if (g.staticBlock[i]) sb = 1; if (g.solidKind[i]) b = 1; }
-      const c = cy * this.W + cx; this.staticB[c] = sb; this.blocked[c] = b | sb;
+      const c = cy * this.W + cx; sb |= this.extra[c]; this.staticB[c] = sb; this.blocked[c] = b | sb;
     }
   }
   bfs(out, blocked, start) {

@@ -5,7 +5,7 @@ export class Player {
   constructor(game) { this.g = game; this.reset(); }
   reset() {
     const pc = this.g.cfg.player, t = this.g.cfg.tuning;
-    this.x = t.arenaW / 2; this.y = t.arenaH / 2 + 20; this.r = pc.radius; this.level = 1; this.xp = 0;
+    const sp = this.g.cfg.arena.playerSpawn; this.x = sp.x; this.y = sp.y; this.r = pc.radius; this.level = 1; this.xp = 0;
     this.baseMaxHp = pc.baseHp; this.maxHp = pc.baseHp; this.hp = pc.baseHp; this.maxMp = pc.baseMp; this.mp = pc.baseMp;
     this.element = 0; this.lastSwitch = { el: 0, t: -99 }; this.invulnUntil = 0; this.face = 1; this.moving = false; this.anim = 0;
     this.kbx = 0; this.kby = 0; this.kbUntil = 0; this.hurtFlash = 0; this.dead = false; this.lastHurtSrc = ''; this.regenLog = [];
@@ -20,8 +20,8 @@ export class Player {
     if (g.strokes.drawing) spd *= Math.min(1, t.drawMoveSpeedMul + (m.drawMoveAdd || 0));
     let vx = moveVec.x * spd, vy = moveVec.y * spd; this.moving = Math.hypot(vx, vy) > 2; if (Math.abs(vx) > 2) this.face = vx < 0 ? -1 : 1;
     if (this.kbUntil > g.time) { vx += this.kbx; vy += this.kby; }
-    this.x += vx * dt; this.y += vy * dt; this.collideStatic();
-    this.x = clamp(this.x, 12, t.arenaW - 12); this.y = clamp(this.y, 42, t.arenaH - 12);
+    this.x += vx * dt; this.y += vy * dt; this.collideStatic(); g.pillars.pushOut(this, this.r);
+    const A = g.cfg.arena.playable; this.x = clamp(this.x, A.x0 + this.r, A.x1 - this.r); this.y = clamp(this.y, A.y0 + 4, A.y1 - 2);
     // MP regen: none while drawing, delay after stroke / fizzle, calm bonus
     if (!g.strokes.regenBlocked()) {
       let calm = true; for (const e of g.enemies.list) if (Math.hypot(e.x - this.x, e.y - this.y) < t.calmRadius) { calm = false; break; }

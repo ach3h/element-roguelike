@@ -1,0 +1,597 @@
+{
+ "format": "pixelforge-fx",
+ "version": 1,
+ "name": "cataclysm",
+ "width": 128,
+ "height": 128,
+ "palette": {
+  "k": "#0d0b14",
+  "W": "#ffffff",
+  "w": "#fff1c9",
+  "a": "#4a1424",
+  "b": "#a3242c",
+  "c": "#e8441c",
+  "d": "#ff8a2b",
+  "e": "#ffd23d",
+  "f": "#121c4a",
+  "g": "#1c3f8f",
+  "h": "#2f74d6",
+  "i": "#47b4ff",
+  "j": "#a6ecff",
+  "l": "#2b1a1e",
+  "m": "#5a3426",
+  "n": "#8a5a33",
+  "o": "#c08a52",
+  "p": "#e8c483",
+  "u": "#1f1520",
+  "v": "#3b2533"
+ },
+ "symbols": {
+  "shard": [
+   "po",
+   "nm"
+  ],
+  "shard2": [
+   "o",
+   "n"
+  ],
+  "rockbig": [
+   ".op",
+   "onm",
+   "mml"
+  ],
+  "drop": [
+   "j",
+   "i"
+  ],
+  "ember": [
+   "e"
+  ],
+  "ember2": [
+   "d"
+  ]
+ },
+ "effects": {
+  "burst": {
+   "frames": 16,
+   "duration": {
+    "from": 45,
+    "to": 100,
+    "ease": "in"
+   },
+   "seed": 13,
+   "looks": {
+    "flash": {
+     "colors": [
+      "j",
+      "w",
+      "W"
+     ],
+     "thresholds": [
+      0.2,
+      0.5,
+      0.8
+     ]
+    },
+    "fire": {
+     "colors": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "w"
+     ],
+     "thresholds": [
+      0.12,
+      0.26,
+      0.42,
+      0.6,
+      0.78,
+      0.93
+     ]
+    },
+    "water": {
+     "colors": [
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+     ],
+     "thresholds": [
+      0.15,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+     ]
+    },
+    "earth": {
+     "colors": [
+      "l",
+      "m",
+      "n",
+      "o",
+      "p"
+     ],
+     "thresholds": [
+      0.15,
+      0.32,
+      0.5,
+      0.7,
+      0.9
+     ],
+     "outline": "k"
+    },
+    "glyph": {
+     "colors": [
+      "d",
+      "e",
+      "W"
+     ],
+     "thresholds": [
+      0.3,
+      0.6,
+      0.9
+     ]
+    }
+   },
+   "cleanup": {
+    "corners": true,
+    "strays": true
+   },
+   "layers": [
+    {
+     "kind": "glyph",
+     "look": "glyph",
+     "at": [
+      64,
+      96
+     ],
+     "frames": [
+      0,
+      14
+     ],
+     "radius": 34,
+     "inner": 0.7,
+     "points": 3,
+     "runes": 9,
+     "squash": [
+      1,
+      0.42
+     ],
+     "power": [
+      1,
+      1,
+      0.9,
+      0.5,
+      0
+     ]
+    },
+    {
+     "kind": "ring",
+     "look": "earth",
+     "at": [
+      64,
+      96
+     ],
+     "frames": [
+      1,
+      12
+     ],
+     "radius": [
+      8,
+      46
+     ],
+     "width": [
+      8,
+      4
+     ],
+     "squash": [
+      1,
+      0.42
+     ],
+     "noise": 0.5,
+     "scale": 5,
+     "power": [
+      1.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "ring",
+     "look": "water",
+     "at": [
+      64,
+      96
+     ],
+     "frames": [
+      0,
+      9
+     ],
+     "radius": [
+      4,
+      40
+     ],
+     "width": [
+      5,
+      2
+     ],
+     "squash": [
+      1,
+      0.42
+     ],
+     "noise": 0.3,
+     "scale": 5,
+     "power": [
+      1.4,
+      0.3
+     ]
+    },
+    {
+     "kind": "stream",
+     "look": "fire",
+     "at": [
+      56,
+      98
+     ],
+     "through": [
+      [
+       50,
+       70
+      ],
+      [
+       60,
+       40
+      ],
+      [
+       54,
+       10
+      ]
+     ],
+     "frames": [
+      1,
+      13
+     ],
+     "width": [
+      12,
+      18,
+      14,
+      6
+     ],
+     "taper": [
+      1,
+      0.8,
+      0.5,
+      0.1
+     ],
+     "head": [
+      0.2,
+      1,
+      1,
+      1
+     ],
+     "tail": [
+      0,
+      0,
+      0.3,
+      0.95
+     ],
+     "sway": 1.4,
+     "wavelength": 18,
+     "waves": 1.5,
+     "noise": 0.55,
+     "scale": 3,
+     "power": [
+      1.2,
+      1.1,
+      0.8,
+      0.3
+     ],
+     "ease": "linear",
+     "seed": 1
+    },
+    {
+     "kind": "stream",
+     "look": "water",
+     "at": [
+      72,
+      98
+     ],
+     "through": [
+      [
+       78,
+       70
+      ],
+      [
+       68,
+       40
+      ],
+      [
+       74,
+       8
+      ]
+     ],
+     "frames": [
+      1,
+      13
+     ],
+     "width": [
+      12,
+      17,
+      13,
+      6
+     ],
+     "taper": [
+      1,
+      0.8,
+      0.5,
+      0.1
+     ],
+     "head": [
+      0.2,
+      1,
+      1,
+      1
+     ],
+     "tail": [
+      0,
+      0,
+      0.3,
+      0.95
+     ],
+     "sway": -1.4,
+     "wavelength": 18,
+     "waves": 1.5,
+     "noise": 0.5,
+     "scale": 4,
+     "power": [
+      1.2,
+      1.1,
+      0.8,
+      0.3
+     ],
+     "ease": "linear",
+     "seed": 2
+    },
+    {
+     "kind": "stream",
+     "look": "earth",
+     "at": [
+      64,
+      100
+     ],
+     "through": [
+      [
+       63,
+       80
+      ],
+      [
+       65,
+       58
+      ]
+     ],
+     "frames": [
+      1,
+      11
+     ],
+     "width": [
+      12,
+      16,
+      12,
+      5
+     ],
+     "taper": [
+      1,
+      0.8,
+      0.55,
+      0.2
+     ],
+     "head": [
+      0.2,
+      1,
+      1,
+      1
+     ],
+     "tail": [
+      0,
+      0,
+      0.3,
+      0.95
+     ],
+     "sway": 0.5,
+     "wavelength": 20,
+     "waves": 1,
+     "noise": 0.7,
+     "scale": 3,
+     "power": [
+      1.3,
+      1.2,
+      0.9,
+      0.3
+     ],
+     "ease": "linear",
+     "seed": 3
+    },
+    {
+     "kind": "burst",
+     "look": "earth",
+     "at": [
+      64,
+      94
+     ],
+     "frames": [
+      0,
+      10
+     ],
+     "radius": [
+      8,
+      22,
+      24,
+      16
+     ],
+     "squash": [
+      1,
+      0.6
+     ],
+     "noise": 0.6,
+     "scale": 4,
+     "power": [
+      1.5,
+      1.3,
+      0.9,
+      0.2
+     ],
+     "ease": "linear"
+    },
+    {
+     "kind": "burst",
+     "look": "fire",
+     "at": [
+      64,
+      80
+     ],
+     "frames": [
+      0,
+      8
+     ],
+     "radius": [
+      8,
+      22,
+      26,
+      14
+     ],
+     "noise": 0.5,
+     "scale": 4,
+     "hole": [
+      0,
+      0.6
+     ],
+     "power": [
+      1.6,
+      1.3,
+      0.9,
+      0.3
+     ],
+     "ease": "linear"
+    },
+    {
+     "kind": "star",
+     "look": "flash",
+     "at": [
+      64,
+      78
+     ],
+     "frames": [
+      0,
+      2
+     ],
+     "radius": [
+      30,
+      22
+     ],
+     "points": 8,
+     "width": 4,
+     "ratio": 0.5,
+     "power": 1.3,
+     "cue": "hit"
+    }
+   ],
+   "emitters": [
+    {
+     "at": [
+      64,
+      90
+     ],
+     "area": [
+      20,
+      8
+     ],
+     "burst": 20,
+     "angle": [
+      215,
+      325
+     ],
+     "speed": [
+      2,
+      3.6
+     ],
+     "gravity": [
+      0,
+      0.22
+     ],
+     "floor": 110,
+     "bounce": 0.3,
+     "life": [
+      10,
+      14
+     ],
+     "spin": [
+      -30,
+      30
+     ],
+     "shapes": [
+      "rockbig",
+      "shard",
+      "shard2"
+     ]
+    },
+    {
+     "at": [
+      64,
+      80
+     ],
+     "burst": 24,
+     "angle": [
+      0,
+      360
+     ],
+     "speed": [
+      1.5,
+      3.2
+     ],
+     "drag": 0.08,
+     "life": [
+      6,
+      10
+     ],
+     "trail": {
+      "color": "b",
+      "length": 2
+     },
+     "shapes": [
+      "ember",
+      "ember2"
+     ]
+    },
+    {
+     "at": [
+      64,
+      84
+     ],
+     "burst": 16,
+     "angle": [
+      200,
+      340
+     ],
+     "speed": [
+      1.5,
+      3
+     ],
+     "gravity": [
+      0,
+      0.25
+     ],
+     "life": [
+      6,
+      9
+     ],
+     "shapes": [
+      "drop"
+     ]
+    }
+   ]
+  }
+ }
+}

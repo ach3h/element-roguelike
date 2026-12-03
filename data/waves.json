@@ -1,15 +1,17 @@
 {
+  "_note": "mvp_spec v0.2.0 §6.3: 9 waves x 30 s, two batches (+2 s / +16 s). Full clear = 1271 XP -> Lv.11.",
   "waveSec": 30, "batchAt": [2, 16],
   "waves": [
     { "slime": 16 },
     { "slime": 16, "boar": 2 },
-    { "slime": 14, "boar": 2, "hexer": 2 },
-    { "slime": 14, "boar": 2, "hexer": 2, "gargoyle": 1 },
-    { "slime": 16, "boar": 4, "hexer": 3 },
-    { "slime": 10, "hexer": 2, "boarKing": 1 },
-    { "slime": 16, "boar": 3, "hexer": 3, "gargoyle": 2 },
-    { "slime": 18, "boar": 4, "hexer": 4, "gargoyle": 2 },
-    { "slime": 20, "boar": 5, "hexer": 4, "gargoyle": 3 }
+    { "slime": 10, "boar": 2, "hexer": 2, "spore_shroom": 4 },
+    { "slime": 10, "boar": 2, "hexer": 2, "gargoyle": 1, "spore_shroom": 2, "ember_bomber": 2 },
+    { "slime": 10, "boar": 3, "hexer": 3, "spore_shroom": 4, "ember_bomber": 2 },
+    { "slime": 6, "hexer": 2, "spore_shroom": 2, "ember_bomber": 1, "boar_king": 1 },
+    { "slime": 8, "boar": 2, "hexer": 2, "gargoyle": 2, "spore_shroom": 5, "ember_bomber": 3 },
+    { "slime": 8, "boar": 3, "hexer": 3, "gargoyle": 2, "spore_shroom": 5, "ember_bomber": 3 },
+    { "slime": 8, "boar": 3, "hexer": 3, "gargoyle": 3, "spore_shroom": 5, "ember_bomber": 4 }
   ],
+  "tips": ["学会画火线割草", "野猪冲锋 · 用土墙挡住", "分裂毒菇登场 · 火线清群", "自爆火灵 · 短土墙骗爆 / 水流推开", "共鸣柱：异色线触碰释放扩大反应", "精英 · 符文铠甲野猪王", "混编来袭 · 天灾与共鸣柱清场", "压力上升 · 管理 MP", "最后一波"],
   "boss": "golem"
 }

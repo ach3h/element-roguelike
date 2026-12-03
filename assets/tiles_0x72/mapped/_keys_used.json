@@ -1,0 +1,720 @@
+{
+"bomb_f0": [
+"1",
+"4",
+"5",
+"v",
+"z"
+],
+"bomb_f1": [
+"1",
+"4",
+"5",
+"e",
+"v",
+"z"
+],
+"bomb_f2": [
+"1",
+"4",
+"5",
+"c",
+"v",
+"z"
+],
+"button_blue_down": [
+"1",
+"5",
+"i"
+],
+"button_blue_up": [
+"1",
+"4",
+"5",
+"i"
+],
+"button_red_down": [
+"1",
+"b",
+"c"
+],
+"button_red_up": [
+"1",
+"b",
+"c",
+"m"
+],
+"chest_empty_open_anim_f0": [
+"1",
+"M",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_empty_open_anim_f1": [
+"1",
+"M",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_empty_open_anim_f2": [
+"1",
+"M",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_full_open_anim_f0": [
+"1",
+"M",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_full_open_anim_f1": [
+"1",
+"B",
+"M",
+"W",
+"c",
+"d",
+"e",
+"m",
+"s"
+],
+"chest_full_open_anim_f2": [
+"1",
+"B",
+"M",
+"W",
+"c",
+"d",
+"e",
+"m",
+"s"
+],
+"chest_mimic_open_anim_f0": [
+"1",
+"M",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_mimic_open_anim_f1": [
+"1",
+"H",
+"M",
+"W",
+"c",
+"d",
+"e",
+"m"
+],
+"chest_mimic_open_anim_f2": [
+"1",
+"H",
+"M",
+"W",
+"c",
+"d",
+"e",
+"m"
+],
+"coin_anim_f0": [
+"W",
+"d",
+"e"
+],
+"coin_anim_f1": [
+"W"
+],
+"coin_anim_f2": [
+"d",
+"e"
+],
+"coin_anim_f3": [
+"W",
+"d",
+"e"
+],
+"column": [
+"1",
+"3",
+"4",
+"5",
+"6",
+"k",
+"u"
+],
+"column_wall": [
+"1",
+"3",
+"4",
+"5",
+"6",
+"k",
+"u"
+],
+"crate": [
+"1",
+"M",
+"d",
+"m"
+],
+"doors_frame_left": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"doors_frame_right": [
+"1",
+"3",
+"4",
+"5",
+"6",
+"v"
+],
+"doors_frame_top": [
+"1",
+"5",
+"6"
+],
+"doors_leaf_closed": [
+"1",
+"3",
+"4",
+"5",
+"6",
+"M",
+"W",
+"k",
+"m",
+"s"
+],
+"doors_leaf_open": [
+"1",
+"3",
+"4",
+"5",
+"6",
+"M",
+"W",
+"k",
+"m",
+"s",
+"v"
+],
+"edge_down": [
+"v"
+],
+"flask_big_blue": [
+"1",
+"7",
+"K",
+"M",
+"W",
+"c",
+"i"
+],
+"flask_big_green": [
+"1",
+"5",
+"7",
+"M",
+"W",
+"c",
+"r"
+],
+"flask_big_red": [
+"1",
+"7",
+"M",
+"W",
+"c",
+"d"
+],
+"flask_big_yellow": [
+"1",
+"7",
+"M",
+"W",
+"c",
+"d",
+"e"
+],
+"flask_blue": [
+"1",
+"7",
+"K",
+"M",
+"W",
+"c",
+"i"
+],
+"flask_green": [
+"1",
+"5",
+"7",
+"M",
+"W",
+"c",
+"r"
+],
+"flask_red": [
+"1",
+"7",
+"M",
+"W",
+"c",
+"d"
+],
+"flask_yellow": [
+"1",
+"7",
+"M",
+"W",
+"c",
+"d",
+"e"
+],
+"floor_1": [
+"1",
+"2",
+"3"
+],
+"floor_2": [
+"1",
+"2",
+"3"
+],
+"floor_3": [
+"1",
+"2",
+"3"
+],
+"floor_4": [
+"1",
+"2",
+"3"
+],
+"floor_5": [
+"1",
+"2",
+"3"
+],
+"floor_6": [
+"1",
+"2",
+"3"
+],
+"floor_7": [
+"1",
+"2",
+"3"
+],
+"floor_8": [
+"1",
+"2",
+"3"
+],
+"floor_ladder": [
+"1",
+"2",
+"3",
+"M",
+"c",
+"m"
+],
+"floor_spikes_anim_f0": [
+"1",
+"2",
+"3"
+],
+"floor_spikes_anim_f1": [
+"1",
+"2",
+"3",
+"W"
+],
+"floor_spikes_anim_f2": [
+"1",
+"2",
+"3",
+"W",
+"r"
+],
+"floor_spikes_anim_f3": [
+"1",
+"2",
+"3",
+"W",
+"r"
+],
+"floor_stairs": [
+"1",
+"2",
+"3",
+"v",
+"y"
+],
+"hole": [
+"1",
+"2",
+"3"
+],
+"lever_left": [
+"1",
+"4",
+"5",
+"6",
+"M",
+"b",
+"c"
+],
+"lever_right": [
+"1",
+"4",
+"5",
+"6",
+"M",
+"b",
+"c"
+],
+"skull": [
+"1",
+"5",
+"6"
+],
+"ui_heart_empty": [
+"3",
+"W"
+],
+"ui_heart_full": [
+"3",
+"W",
+"c"
+],
+"ui_heart_half": [
+"3",
+"W",
+"c"
+],
+"wall_banner_blue": [
+"1",
+"3",
+"4",
+"7",
+"K",
+"i",
+"s",
+"v"
+],
+"wall_banner_green": [
+"1",
+"3",
+"4",
+"5",
+"7",
+"B",
+"r",
+"v"
+],
+"wall_banner_red": [
+"1",
+"3",
+"4",
+"7",
+"H",
+"b",
+"c",
+"v"
+],
+"wall_banner_yellow": [
+"1",
+"3",
+"4",
+"7",
+"W",
+"d",
+"p",
+"v"
+],
+"wall_edge_bottom_left": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_bottom_right": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_left": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_edge_mid_left": [
+"1",
+"5",
+"6"
+],
+"wall_edge_mid_right": [
+"1",
+"5",
+"6"
+],
+"wall_edge_right": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_edge_top_left": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_top_right": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_tshape_bottom_left": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_tshape_bottom_right": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_edge_tshape_left": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_edge_tshape_right": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_fountain_basin_blue_anim_f0": [
+"1",
+"3",
+"4",
+"i"
+],
+"wall_fountain_basin_blue_anim_f1": [
+"1",
+"3",
+"4",
+"i",
+"s"
+],
+"wall_fountain_basin_blue_anim_f2": [
+"1",
+"3",
+"4",
+"i",
+"s"
+],
+"wall_fountain_basin_red_anim_f0": [
+"1",
+"3",
+"4",
+"c"
+],
+"wall_fountain_basin_red_anim_f1": [
+"1",
+"3",
+"4",
+"c",
+"d"
+],
+"wall_fountain_basin_red_anim_f2": [
+"1",
+"3",
+"4",
+"c",
+"d"
+],
+"wall_fountain_mid_blue_anim_f0": [
+"1",
+"3",
+"4",
+"5",
+"i",
+"s"
+],
+"wall_fountain_mid_blue_anim_f1": [
+"1",
+"3",
+"4",
+"5",
+"i",
+"s"
+],
+"wall_fountain_mid_blue_anim_f2": [
+"1",
+"3",
+"4",
+"5",
+"i",
+"s"
+],
+"wall_fountain_mid_red_anim_f0": [
+"1",
+"3",
+"4",
+"M",
+"c",
+"d"
+],
+"wall_fountain_mid_red_anim_f1": [
+"1",
+"3",
+"4",
+"M",
+"c",
+"d"
+],
+"wall_fountain_mid_red_anim_f2": [
+"1",
+"3",
+"4",
+"M",
+"c",
+"d"
+],
+"wall_fountain_top_1": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_fountain_top_2": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_fountain_top_3": [
+"1",
+"3",
+"4",
+"5",
+"6"
+],
+"wall_goo": [
+"1",
+"3",
+"4",
+"5",
+"B",
+"r"
+],
+"wall_goo_base": [
+"1",
+"3",
+"4",
+"5",
+"B",
+"r"
+],
+"wall_hole_1": [
+"1",
+"3",
+"4"
+],
+"wall_hole_2": [
+"1",
+"3",
+"4"
+],
+"wall_left": [
+"1",
+"3",
+"4"
+],
+"wall_mid": [
+"1",
+"3",
+"4"
+],
+"wall_outer_front_left": [
+"1",
+"3",
+"4"
+],
+"wall_outer_front_right": [
+"1",
+"3",
+"4"
+],
+"wall_outer_mid_left": [
+"1",
+"5",
+"6"
+],
+"wall_outer_mid_right": [
+"1",
+"5",
+"6"
+],
+"wall_outer_top_left": [
+"1",
+"5"
+],
+"wall_outer_top_right": [
+"1",
+"5"
+],
+"wall_right": [
+"1",
+"3",
+"4"
+],
+"wall_top_left": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_top_mid": [
+"1",
+"3",
+"5",
+"6"
+],
+"wall_top_right": [
+"1",
+"3",
+"5",
+"6"
+]
+}
