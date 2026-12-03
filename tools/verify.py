@@ -30,6 +30,9 @@ class Driver:
     def wait(self, ms): self.pg.wait_for_timeout(ms)
     # ---- touch primitives (CDP -> real pointer events with pointerType 'touch') ----
     def touch_ev(self, typ, pts): self.cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': [{'x': p[0], 'y': p[1], 'id': p[2], 'radiusX': 2, 'radiusY': 2, 'force': 1} for p in pts]})
+    def up_all(self):
+        try: self.touch_ev('touchEnd', [])
+        except Exception: pass  # no active touch
     def tap(self, cx, cy):
         if self.touch:
             self.tid += 1; self.touch_ev('touchStart', [(cx, cy, self.tid)]); self.wait(60); self.touch_ev('touchEnd', []); self.wait(60)
@@ -205,6 +208,84 @@ def run(pw, name, vw, vh, touch, shots):
         for i in range(1, 46): d.touch_ev('touchMove', [(bc['x'] - i * 8, bc['y'] - i * 1, d.tid)]); d.wait(16)
         d.touch_ev('touchEnd', []); d.wait(150); s = d.snap()
         C['touch_button_dragout'] = {'pass': len(s['strokeLog']) > 0 and s['strokeLog'][-1]['element'] == 2, 'lastStroke': s['strokeLog'][-1] if s['strokeLog'] else None}
+    if touch:  # ---- v0.2.1 true multi-touch: joystick finger + draw finger + element buttons, all simultaneously ----
+        def mt():
+            """Run the multi-touch scenarios with native multi-finger touch (CDP Input.dispatchTouchEvent). Returns dict of checks."""
+            out = {}; ev = d.ev; W = d.snap()['logicalW']; G = '__ELEMENT_GAME__'
+            def fresh(el=0):
+                d.up_all(); d.wait(120); d.setup(640, 340); ev(f'{G}.game.player.maxMp=60'); ev(f'{G}.setMp(60)'); ev(f'{G}.game.player.setElement({el})'); d.wait(80)
+            def joy_pt(dx=0, dy=0):
+                jz = d.snap()['layout']['joyZone']; c = d.l2c(jz['x0'] + 70, jz['y1'] - 70); return (c['x'] + dx, c['y'] + dy, 1)
+            def pt(lx, ly, i): c = d.l2c(lx, ly); return (c['x'], c['y'], i)
+            def btn(el, i):
+                b = [b for b in d.snap()['layout']['buttons'] if b['el'] == el][0]; return pt((b['x0'] + b['x1']) / 2, (b['y0'] + b['y1']) / 2, i)
+            def roles(): return sorted(r['role'] for r in d.snap()['roles'])
+            def nodes(): st = d.snap()['stroke']; return (st or {}).get('nodes', 0)
+            def joy_run(n=8, dx=5):
+                for i in range(1, n + 1): d.touch_ev('touchMove', [joy_pt(i * dx)]); d.wait(16)
+            # 1) joystick first, then draw with finger 2 (finger 1 never lifts)
+            fresh(1); jp = joy_pt(40); d.touch_ev('touchStart', [joy_pt()]); d.wait(40); joy_run(); d.wait(250); s0 = d.snap(); x0 = s0['player']['x']
+            a = (W * 0.42, 150); d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(40)
+            for i in range(1, 30): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1] + 8 * math.sin(i / 3), 2)]); d.wait(20)
+            s1 = d.snap(); r1 = roles(); n1 = nodes()
+            d.up_all(); d.wait(80)
+            out['mt1_joystick_then_draw'] = {'pass': s1['player']['x'] > x0 + 10 and n1 >= 3 and r1 == ['DRAW', 'JOYSTICK'] and s1['player']['mp'] < 60 - 1 and s1['cells']['water'] > 0, 'playerDxDuringDraw': round(s1['player']['x'] - x0, 1), 'nodes': n1, 'roles': r1, 'mp': s1['player']['mp'], 'waterCells': s1['cells']['water']}
+            # 2) draw first, then joystick with finger 2
+            fresh(0); a = (W * 0.45, 150); d.touch_ev('touchStart', [pt(*a, 2)]); d.wait(30)
+            for i in range(1, 8): d.touch_ev('touchMove', [pt(a[0] + i * 3, a[1], 2)]); d.wait(20)
+            xs = d.snap()['player']['x']; n_before = nodes(); last = (a[0] + 21, a[1]); d.touch_ev('touchStart', [pt(*last, 2), joy_pt()]); d.wait(40)
+            for i in range(1, 30):
+                d.touch_ev('touchMove', [pt(last[0] + i * 3, last[1] + 6 * math.sin(i / 4), 2), joy_pt(min(i, 8) * 5)]); d.wait(20)
+            s2 = d.snap(); r2 = roles(); n2 = nodes()
+            d.up_all(); d.wait(80)
+            out['mt2_draw_then_joystick'] = {'pass': r2 == ['DRAW', 'JOYSTICK'] and n_before >= 1 and n2 > n_before + 2 and s2['player']['x'] > xs + 10 and s2['cells']['fire'] > 0, 'nodesBefore': n_before, 'nodesAfter': n2, 'playerDx': round(s2['player']['x'] - xs, 1), 'roles': r2, 'fireCells': s2['cells']['fire']}
+            # 3) joystick held; finger 2 taps water then earth button (switch must not interrupt the joystick), then draws at once
+            fresh(0); d.touch_ev('touchStart', [joy_pt()]); d.wait(40); joy_run(); d.wait(150); res = []
+            for el in (1, 2):
+                xb = d.snap()['player']['x']; jp = joy_pt(40); b = btn(el, 2)
+                d.touch_ev('touchStart', [jp, b]); d.wait(60); d.touch_ev('touchEnd', [b]); d.wait(200)
+                s = d.snap(); moved = s['player']['x'] > xb + 3; kept = 'JOYSTICK' in roles() and len(roles()) == 1
+                a = (W * 0.45, 140 + el * 30); d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(30)
+                for i in range(1, 22): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1], 2)]); d.wait(20)
+                st = d.snap(); drew = (st['stroke'] or {}).get('nodes', 0) >= 3; live_el = d.ev('__ELEMENT_GAME__.game.strokes.stroke?.element')
+                d.touch_ev('touchEnd', [pt(a[0] + 21 * 3, a[1], 2)]); d.wait(120); d.ev(f'{G}.setMp(60)'); st2 = d.snap()
+                res.append({'el': el, 'switched': s['player']['element'] == el, 'joystickKept': kept, 'movedWhileSwitching': moved, 'drewNewElement': bool(drew and live_el == el), 'log': st2['strokeLog'][-1]['element'] if st2['strokeLog'] else None})
+            d.up_all(); d.wait(100)
+            out['mt3_switch_element_while_moving'] = {'pass': all(r['switched'] and r['joystickKept'] and r['movedWhileSwitching'] and r['drewNewElement'] and r['log'] == r['el'] for r in res), 'steps': res}
+            # 4a) lift the draw finger -> joystick keeps moving
+            fresh(1); jp = joy_pt(40); d.touch_ev('touchStart', [joy_pt()]); d.wait(40); joy_run(); a = (W * 0.45, 150)
+            d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(30)
+            for i in range(1, 14): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1], 2)]); d.wait(20)
+            d.touch_ev('touchEnd', [pt(a[0] + 13 * 3, a[1], 2)]); d.wait(60); xa = d.snap()['player']['x']; ra = roles(); d.wait(300); sa = d.snap()
+            # 4b) lift the joystick finger -> stroke keeps being drawn
+            d.up_all(); d.wait(100); fresh(1); jp = joy_pt(40); d.touch_ev('touchStart', [joy_pt()]); d.wait(40); joy_run(); a = (W * 0.45, 150)
+            d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(30)
+            for i in range(1, 10): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1], 2)]); d.wait(20)
+            dpt = (a[0] + 27, a[1]); d.touch_ev('touchEnd', [jp]); d.wait(60); nb = nodes(); rb = roles()
+            for i in range(1, 18): d.touch_ev('touchMove', [pt(dpt[0] + i * 3, dpt[1] + 5 * math.sin(i / 3), 2)]); d.wait(20)
+            sb = d.snap(); nbb = nodes(); rb2 = [r['role'] for r in sb['roles']]; d.up_all(); d.wait(80)
+            # 4c) a single-finger touchcancel (synthetic TouchEvent) must not wipe the other finger
+            fresh(0); jp = joy_pt(40); d.touch_ev('touchStart', [joy_pt()]); d.wait(40); joy_run(); a = (W * 0.45, 150)
+            d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(30)
+            for i in range(1, 8): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1], 2)]); d.wait(20)
+            drawid = [r['id'] for r in d.snap()['roles'] if r['role'] == 'DRAW'][0]
+            d.ev("""((id)=>{const cv=document.getElementById("game");const mk=(n)=>new Touch({identifier:n,target:cv,clientX:10,clientY:10});
+              const keep=[...__ELEMENT_GAME__.game.input.roles.keys()].filter(k=>k!==id).map(k=>mk(+String(k).slice(1)));
+              cv.dispatchEvent(new TouchEvent("touchcancel",{bubbles:true,cancelable:true,changedTouches:[mk(+id.slice(1))],touches:keep,targetTouches:keep}));})(%s)""" % json.dumps(drawid)); d.wait(60)
+            rc = roles(); xc = d.snap()['player']['x']; jx = [d.touch_ev('touchMove', [joy_pt(40 + i)]) or d.wait(16) for i in range(5)]; d.wait(250); xc2 = d.snap()['player']['x']
+            d.up_all(); d.wait(100); stuck = roles()
+            out['mt4_lift_one_finger'] = {'pass': ra == ['JOYSTICK'] and sa['player']['x'] > xa + 5 and rb == ['DRAW'] and nbb > nb + 2 and rb2 == ['DRAW'] and rc == ['JOYSTICK'] and xc2 > xc + 3 and stuck == [],
+                'liftDraw': {'roles': ra, 'dxAfter': round(sa['player']['x'] - xa, 1)}, 'liftJoystick': {'roles': rb, 'nodesBefore': nb, 'nodesAfter': nbb}, 'cancelOneFinger': {'rolesAfter': rc, 'dx': round(xc2 - xc, 1), 'drawId': drawid}, 'rolesAfterAllUp': stuck}
+            # 5) joystick finger held + 2nd finger starts in the LEFT zone -> draws (does not get ignored)
+            fresh(0); jp = joy_pt(); d.touch_ev('touchStart', [jp]); d.wait(40); jz = d.snap()['layout']['joyZone']; a = (jz['x0'] + 60, jz['y0'] + 30)
+            d.touch_ev('touchStart', [jp, pt(*a, 2)]); d.wait(30)
+            for i in range(1, 14): d.touch_ev('touchMove', [jp, pt(a[0] + i * 3, a[1] + i, 2)]); d.wait(20)
+            r5 = roles(); d.up_all(); d.wait(80)
+            out['mt5_second_finger_in_joy_zone_draws'] = {'pass': r5 == ['DRAW', 'JOYSTICK'], 'roles': r5}
+            return out
+        C.update(mt())
+        if os.environ.get('MT_ONLY'): R['consoleErrors'] = errs; R['pass'] = all(v['pass'] for v in C.values()) and not errs; ctx.close(); browser.close(); return R
+
     # (a) MP cost, fizzle (drawn part stays), regen delay
     d.setup(); mp0 = d.snap()['player']['mp']
     zig = [(640 + 140 * math.cos(t / 10), 330 + 140 * math.sin(t / 10) * 0.7) for t in range(0, 48)]
@@ -287,7 +368,7 @@ def run(pw, name, vw, vh, touch, shots):
 try:
     before = {p: os.path.getmtime(os.path.join(PREV, p)) for p in PROTECTED if os.path.exists(os.path.join(PREV, p))}
     with sync_playwright() as pw:
-        REPORT['runs']['desktop_16x9'] = run(pw, 'desktop', 1280, 720, False, {'play': 'v02_01_desktop_16x9.png', 'chaos': None, 'level': 'v02_04_levelup_cards.png', 'boss': 'v02_03_reactions_boss.png'})
+        if not os.environ.get('MT_ONLY'): REPORT['runs']['desktop_16x9'] = run(pw, 'desktop', 1280, 720, False, {'play': 'v02_01_desktop_16x9.png', 'chaos': None, 'level': 'v02_04_levelup_cards.png', 'boss': 'v02_03_reactions_boss.png'})
         REPORT['runs']['mobile_20x9'] = run(pw, 'mobile', 915, 412, True, {'play': 'v02_02_mobile_20x9.png', 'chaos': None})
     REPORT['protectedPreviewsUntouched'] = all(os.path.getmtime(os.path.join(PREV, p)) == t for p, t in before.items())
 finally:

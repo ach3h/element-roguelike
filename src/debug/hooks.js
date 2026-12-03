@@ -3,7 +3,7 @@
 export function installHooks(game) {
   const g = game;
   const api = {
-    version: '0.2.0',
+    version: '0.2.1',
     get game() { return g; },
     snapshot() {
       const p = g.player, gr = g.grid;

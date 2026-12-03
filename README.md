@@ -19,6 +19,11 @@ URL flags: `?seed=N` deterministic RNG · `?autostart` skip title · `?mute` · 
 - Touch (landscape): floating joystick left, octagon fire/water/earth buttons right (tap = select, drag out = start a stroke),
   draw anywhere in the middle. Each finger keeps one role (pointerId isolated). Portrait shows a rotate hint and pauses.
 
+## v0.2.1 — real multi-touch (move + cast at the same time)
+Touch fingers are now tracked with native `TouchEvent` (`touch.identifier`, resynced against `event.touches` on every start/end/cancel so a lifted/cancelled finger never wipes or sticks the other one);
+PointerEvent is used only for mouse/pen (and as fallback when TouchEvent is unavailable). A 2nd finger in the left zone draws when the joystick is already held; palm rejection only drops gross palms;
+page-level `touchstart/touchmove/gesture*` preventDefault + full `touch-action:none` CSS stop system gestures from stealing the 2nd finger. `tools/verify.py` has mt1..mt5 two-finger scenarios.
+
 ## What's new in v0.2.0
 - Single hero **H2 符文面具术士** (36×40, collision r10) whose sprite follows the selected element (idle / cast).
 - Shadow-sanctum arena 1280×640 baked from the v3.1 slabs (`tools/bake_art.py` → `assets/runtime/sanctum_arena_1280x640.png`):
